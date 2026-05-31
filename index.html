@@ -241,6 +241,62 @@
         .notif-prompt.hidden { display:none; }
         .notif-prompt-text { flex:1; color:var(--text2); }
 
+        /* MI DÍA */
+        .miday-hero { background:linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%); border-radius:var(--rl); padding:1.5rem; margin-bottom:1.25rem; }
+        @media (prefers-color-scheme:dark) {
+            .miday-hero { background:linear-gradient(135deg, #1a2f4a 0%, #2d1a3d 100%); }
+        }
+        .miday-date { font-size:var(--fs-xs); font-weight:600; color:var(--text2); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+        .miday-title { font-size:var(--fs-xl); font-weight:700; margin-bottom:6px; line-height:1.2; }
+        .miday-subtitle { font-size:var(--fs-sm); color:var(--text2); }
+        .miday-section { margin-bottom:1.5rem; }
+        .miday-section-hdr { font-size:var(--fs-sm); font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:7px; color:var(--text2); text-transform:uppercase; letter-spacing:0.3px; }
+        .miday-section-hdr .count { background:var(--bg2); padding:1px 8px; border-radius:10px; font-size:var(--fs-xs); }
+        .miday-task { background:var(--bg); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:8px; display:flex; align-items:center; gap:10px; }
+        .miday-task.prio-high { border-left:8px solid var(--prio-high); }
+        .miday-task.prio-mid { border-left:8px solid var(--prio-mid); }
+        .miday-task.prio-low { border-left:8px solid var(--prio-low); }
+        .miday-task.overdue { background:var(--prio-high-bg); }
+        .miday-task-body { flex:1; min-width:0; }
+        .miday-task-text { font-size:var(--fs-sm); margin-bottom:4px; word-break:break-word; }
+        .miday-task-meta { font-size:var(--fs-xs); color:var(--text2); display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+        .miday-task-meta .recurring-tag { display:inline-flex; align-items:center; gap:3px; color:var(--info); }
+        .miday-empty { background:var(--bg2); border-radius:var(--r); padding:1rem; text-align:center; color:var(--text2); font-size:var(--fs-sm); }
+        .miday-habit { display:flex; align-items:center; gap:10px; padding:10px 12px; background:var(--bg); border:0.5px solid var(--border); border-radius:var(--r); margin-bottom:6px; cursor:pointer; transition:background .15s; }
+        .miday-habit:hover { background:var(--bg2); }
+        .miday-habit.done { background:var(--bg-success); border-color:var(--success); }
+        .miday-habit-check { width:24px; height:24px; border-radius:50%; border:2px solid var(--border2); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .15s; }
+        .miday-habit.done .miday-habit-check { background:var(--success); border-color:var(--success); color:#fff; }
+        .miday-habit-name { flex:1; font-size:var(--fs-sm); font-weight:500; }
+        .miday-habit.done .miday-habit-name { text-decoration:line-through; opacity:.7; }
+        .miday-habit-streak { font-size:var(--fs-xs); color:var(--text2); }
+
+        /* WIP WARNING */
+        .wip-warning { background:linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); color:#bf360c; padding:14px 16px; border-radius:var(--r); margin-bottom:1rem; display:flex; align-items:flex-start; gap:12px; font-size:var(--fs-sm); border-left:5px solid #fb8c00; }
+        @media (prefers-color-scheme:dark) {
+            .wip-warning { background:linear-gradient(135deg, #4a2c0e 0%, #5d3010 100%); color:#ffcc80; border-left-color:#fb8c00; }
+        }
+        .wip-warning .ti { font-size:24px; flex-shrink:0; }
+        .wip-warning-text strong { display:block; font-weight:700; margin-bottom:3px; font-size:var(--fs-base); }
+
+        /* REFLEXIÓN SEMANAL */
+        .reflection-prompt { background:linear-gradient(135deg, #e1bee7 0%, #c5cae9 100%); color:#4a148c; padding:14px 16px; border-radius:var(--r); margin-bottom:1rem; display:flex; align-items:center; gap:12px; font-size:var(--fs-sm); border-left:5px solid #7b1fa2; }
+        @media (prefers-color-scheme:dark) {
+            .reflection-prompt { background:linear-gradient(135deg, #311b3f 0%, #1a237e 100%); color:#e1bee7; border-left-color:#9c27b0; }
+        }
+        .reflection-prompt .ti { font-size:24px; flex-shrink:0; }
+        .reflection-prompt .text { flex:1; }
+        .reflection-prompt strong { display:block; margin-bottom:2px; }
+        .reflection-modal { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1001; align-items:center; justify-content:center; }
+        .reflection-modal.on { display:flex; }
+        .reflection-box { background:var(--bg); border-radius:var(--rl); padding:1.5rem; max-width:520px; width:92%; max-height:85vh; overflow-y:auto; }
+
+        /* RECURRENCIA */
+        .recur-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px; }
+        .recur-opt { flex:1; min-width:80px; padding:9px 8px; text-align:center; border:0.5px solid var(--border); border-radius:var(--r); background:var(--bg); cursor:pointer; font-size:var(--fs-xs); font-weight:500; color:var(--text2); transition:all .15s; }
+        .recur-opt.active { background:var(--bg-info); color:var(--info); border-color:var(--info); font-weight:600; }
+        .recur-tag { display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:8px; font-size:var(--fs-xs); background:var(--bg-info); color:var(--info); font-weight:500; }
+
         /* EDIT MODAL */
         .edit-modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center; }
         .edit-modal-bg.on { display:flex; }
@@ -282,12 +338,54 @@
 
     <div class="app">
         <div class="tabs" id="tabBar">
-            <button class="tab active" data-page="tareas"><i class="ti ti-list-check"></i> Mis Tareas</button>
+            <button class="tab active" data-page="miDia"><i class="ti ti-sun"></i> Mi día</button>
+            <button class="tab" data-page="tareas"><i class="ti ti-list-check"></i> Mis Tareas</button>
             <button class="tab" data-page="calendario"><i class="ti ti-calendar"></i> Calendario</button>
             <button class="tab" data-page="habitos"><i class="ti ti-target"></i> Hábitos</button>
             <button class="tab" data-page="notas"><i class="ti ti-notes"></i> Notas</button>
         </div>
         <div id="status"></div>
+
+        <!-- MI DÍA -->
+        <div id="miDia" class="page active">
+            <div class="reflection-prompt" id="reflectionPrompt" style="display:none;">
+                <i class="ti ti-bulb"></i>
+                <div class="text">
+                    <strong>Reflexión de la semana</strong>
+                    <span>Tomate un momento para pensar la semana que pasó</span>
+                </div>
+                <button type="button" class="btn sm" id="openReflectionBtn"><i class="ti ti-arrow-right"></i> Reflexionar</button>
+            </div>
+            <div class="miday-hero">
+                <div class="miday-date" id="midayDate"></div>
+                <div class="miday-title">Lo que decidiste priorizar hoy</div>
+                <div class="miday-subtitle" id="midaySubtitle">Cargá lo que importa hoy</div>
+            </div>
+            <div class="miday-section" id="midayOverdueSection" style="display:none;">
+                <div class="miday-section-hdr">
+                    <i class="ti ti-alert-triangle" style="color:var(--prio-high);"></i>
+                    Atrasadas
+                    <span class="count" id="midayOverdueCount">0</span>
+                </div>
+                <div id="midayOverdueList"></div>
+            </div>
+            <div class="miday-section">
+                <div class="miday-section-hdr">
+                    <i class="ti ti-target"></i>
+                    Tareas de hoy
+                    <span class="count" id="midayTasksCount">0</span>
+                </div>
+                <div id="midayTasksList"></div>
+            </div>
+            <div class="miday-section">
+                <div class="miday-section-hdr">
+                    <i class="ti ti-checks"></i>
+                    Hábitos de hoy
+                    <span class="count" id="midayHabitsCount">0</span>
+                </div>
+                <div id="midayHabitsList"></div>
+            </div>
+        </div>
         <div class="reminder-banner hidden" id="reminderBanner">
             <i class="ti ti-bell-ringing"></i>
             <div class="reminder-text">
@@ -304,7 +402,7 @@
         </div>
 
         <!-- TAREAS -->
-        <div id="tareas" class="page active">
+        <div id="tareas" class="page">
             <div class="panel">
                 <div class="ph"><i class="ti ti-list-check"></i> Mis Tareas</div>
                 <label class="lbl">Fecha</label>
@@ -330,6 +428,13 @@
                     <div class="prio-dot dot-mid" data-prio="mid" title="Importante"></div>
                     <div class="prio-dot dot-low" data-prio="low" title="Tranquilo"></div>
                     <div class="prio-dot dot-none active" data-prio="none" title="Sin prioridad"></div>
+                </div>
+                <label class="lbl">Repetir</label>
+                <div class="recur-row" id="newTaskRecur">
+                    <div class="recur-opt active" data-recur="none">No repetir</div>
+                    <div class="recur-opt" data-recur="daily">Diario</div>
+                    <div class="recur-opt" data-recur="weekly">Semanal</div>
+                    <div class="recur-opt" data-recur="monthly">Mensual</div>
                 </div>
                 <button type="button" class="btn primary" id="addTaskBtn"><i class="ti ti-plus"></i> Agregar Tarea</button>
                 <div style="margin-top:1.5rem;">
@@ -429,6 +534,22 @@
     </div>
 </div>
 
+<!-- MODAL REFLEXIÓN SEMANAL -->
+<div class="reflection-modal" id="reflectionModal">
+    <div class="reflection-box">
+        <div class="edit-modal-hdr">
+            <span><i class="ti ti-bulb"></i> Reflexión semanal</span>
+            <button type="button" class="btn sm" id="closeReflectionBtn"><i class="ti ti-x"></i></button>
+        </div>
+        <p style="font-size:var(--fs-sm); color:var(--text2); margin-bottom:1rem;">Tomate un par de minutos. No hay respuestas correctas.</p>
+        <label class="lbl">¿Qué te bloqueó esta semana?</label>
+        <textarea id="reflectBlock" placeholder="Lo que se interpuso entre vos y lo que querías lograr..." style="min-height:80px; margin-bottom:1rem;"></textarea>
+        <label class="lbl">¿Cómo podés mejorarlo la semana que viene?</label>
+        <textarea id="reflectImprove" placeholder="Una idea concreta, no algo abstracto..." style="min-height:80px; margin-bottom:1rem;"></textarea>
+        <button type="button" class="btn primary" id="saveReflectionBtn"><i class="ti ti-check"></i> Guardar reflexión</button>
+    </div>
+</div>
+
 <!-- MODAL EDICIÓN TAREA -->
 <div class="edit-modal-bg" id="editModal">
     <div class="edit-modal">
@@ -459,6 +580,13 @@
             <div class="prio-dot dot-mid" data-prio="mid" title="Importante"></div>
             <div class="prio-dot dot-low" data-prio="low" title="Tranquilo"></div>
             <div class="prio-dot dot-none" data-prio="none" title="Sin prioridad"></div>
+        </div>
+        <label class="lbl">Repetir</label>
+        <div class="recur-row" id="editTaskRecur">
+            <div class="recur-opt" data-recur="none">No repetir</div>
+            <div class="recur-opt" data-recur="daily">Diario</div>
+            <div class="recur-opt" data-recur="weekly">Semanal</div>
+            <div class="recur-opt" data-recur="monthly">Mensual</div>
         </div>
         <button type="button" class="btn primary" id="saveEditBtn"><i class="ti ti-check"></i> Guardar cambios</button>
     </div>
@@ -493,7 +621,7 @@ onAuthStateChanged(auth, user => {
         document.getElementById('appScreen').style.display = 'block';
         document.getElementById('userName').textContent = user.displayName;
         document.getElementById('userAvatar').src = user.photoURL || '';
-        renderKanban(); renderCalendar(); renderHabits(); renderFolders(); renderNotes(); registerReminders();
+        renderMiDia(); renderKanban(); renderCalendar(); renderHabits(); renderFolders(); renderNotes(); registerReminders();
     } else {
         currentUID = null;
         document.getElementById('loginScreen').style.display = 'flex';
@@ -558,10 +686,11 @@ document.getElementById('tabBar').addEventListener('click', e=>{
     if(page==='habitos') renderHabits();
     if(page==='notas') { renderFolders(); renderNotes(); }
     if(page==='tareas') renderKanban();
+    if(page==='miDia') renderMiDia();
 });
 
 // ===== MINI CAL =====
-let mcDate=new Date(), selISO='', selPrio='none';
+let mcDate=new Date(), selISO='', selPrio='none', selRecur='none';
 function renderMiniCal() {
     const y=mcDate.getFullYear(),m=mcDate.getMonth();
     document.getElementById('mcLbl').textContent=new Date(y,m).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
@@ -598,6 +727,13 @@ document.querySelectorAll('#newTaskPrio .prio-dot').forEach(dot => dot.addEventL
     selPrio = dot.dataset.prio;
 }));
 
+// Selector de recurrencia en el form de nueva tarea
+document.querySelectorAll('#newTaskRecur .recur-opt').forEach(opt => opt.addEventListener('click', e => {
+    document.querySelectorAll('#newTaskRecur .recur-opt').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    selRecur = opt.dataset.recur;
+}));
+
 // Filtro de vista
 document.querySelectorAll('.view-btn').forEach(btn => btn.addEventListener('click', e => {
     document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
@@ -628,19 +764,35 @@ document.getElementById('addTaskBtn').addEventListener('click', async ()=>{
     if(!selISO){alert('Seleccioná una fecha');return;}
     if(!text){alert('Escribí una descripción');return;}
     const tasks=await fbGet('tasks');
-    tasks.push({id:Date.now(),text,date:selISO,status:'todo',priority:selPrio});
+    tasks.push({id:Date.now(),text,date:selISO,status:'todo',priority:selPrio,recurrence:selRecur});
     await fbSet('tasks',tasks);
-    document.getElementById('taskInput').value=''; selISO=''; selPrio='none';
+    document.getElementById('taskInput').value=''; selISO=''; selPrio='none'; selRecur='none';
     document.getElementById('dpTxt').textContent='Seleccioná una fecha';
-    // Resetear puntitos a "ninguna"
+    // Resetear prioridad y recurrencia
     document.querySelectorAll('#newTaskPrio .prio-dot').forEach(d => d.classList.remove('active'));
     document.querySelector('#newTaskPrio .dot-none').classList.add('active');
+    document.querySelectorAll('#newTaskRecur .recur-opt').forEach(o => o.classList.remove('active'));
+    document.querySelector('#newTaskRecur [data-recur="none"]').classList.add('active');
+    renderMiDia();
     renderKanban(); renderCalendar();
 });
 document.getElementById('taskInput').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('addTaskBtn').click(); });
 
-async function delTask(id) { const tasks=await fbGet('tasks'); await fbSet('tasks',tasks.filter(t=>t.id!==id)); renderKanban(); renderCalendar(); }
-async function moveTask(id,status) { const tasks=await fbGet('tasks'); const t=tasks.find(t=>t.id===id); if(t){t.status=status;await fbSet('tasks',tasks);renderKanban();renderCalendar();} }
+async function delTask(id) { const tasks=await fbGet('tasks'); await fbSet('tasks',tasks.filter(t=>t.id!==id)); renderKanban(); renderCalendar(); renderMiDia(); }
+async function moveTask(id,status) {
+    const tasks=await fbGet('tasks');
+    const t=tasks.find(t=>t.id===id);
+    if(t){
+        const wasNotDone = t.status !== 'done';
+        t.status=status;
+        await fbSet('tasks',tasks);
+        // Si pasó a "done" y tiene recurrencia, crear próxima ocurrencia
+        if (status === 'done' && wasNotDone && t.recurrence && t.recurrence !== 'none') {
+            await maybeCreateRecurrence(t);
+        }
+        renderKanban();renderCalendar();renderMiDia();
+    }
+}
 
 async function renderKanban() {
     if(!currentUID) return;
@@ -714,7 +866,7 @@ async function renderKanban() {
 async function setPriority(id, prio) {
     const tasks = await fbGet('tasks');
     const t = tasks.find(x => x.id === id);
-    if (t) { t.priority = prio; await fbSet('tasks', tasks); renderKanban(); }
+    if (t) { t.priority = prio; await fbSet('tasks', tasks); renderKanban(); renderMiDia(); }
 }
 
 
@@ -802,6 +954,239 @@ async function checkPendingTasks() {
     }
 }
 
+
+// ===== RECURRENCIA =====
+function nextOccurrence(isoDate, recurrence) {
+    const d = new Date(isoDate + 'T00:00:00');
+    if (recurrence === 'daily') {
+        d.setDate(d.getDate() + 1);
+    } else if (recurrence === 'weekly') {
+        d.setDate(d.getDate() + 7);
+    } else if (recurrence === 'monthly') {
+        d.setMonth(d.getMonth() + 1);
+    } else {
+        return null;
+    }
+    return d.toISOString().split('T')[0];
+}
+
+async function maybeCreateRecurrence(task) {
+    if (!task.recurrence || task.recurrence === 'none') return;
+    const nextDate = nextOccurrence(task.date, task.recurrence);
+    if (!nextDate) return;
+    const tasks = await fbGet('tasks');
+    // Evitar duplicados: si ya existe una tarea idéntica para esa fecha, no crear
+    const exists = tasks.some(t => t.text === task.text && t.date === nextDate && t.recurrence === task.recurrence);
+    if (exists) return;
+    tasks.push({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        text: task.text,
+        date: nextDate,
+        status: 'todo',
+        priority: task.priority || 'none',
+        recurrence: task.recurrence
+    });
+    await fbSet('tasks', tasks);
+}
+
+// Selector de recurrencia en modal de edición
+document.querySelectorAll('#editTaskRecur .recur-opt').forEach(opt => opt.addEventListener('click', e => {
+    document.querySelectorAll('#editTaskRecur .recur-opt').forEach(o => o.classList.remove('active'));
+    opt.classList.add('active');
+    editSelRecur = opt.dataset.recur;
+}));
+
+// ===== VISTA MI DÍA =====
+async function renderMiDia() {
+    if (!currentUID) return;
+    const tasks = await fbGet('tasks');
+    const habits = await fbGet('habits');
+    const today = isoToday();
+
+    // Fecha en español
+    const dateStr = new Date().toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
+    document.getElementById('midayDate').textContent = dateStr;
+
+    // Tareas atrasadas (anteriores y no completadas)
+    const overdue = tasks.filter(t => t.status !== 'done' && t.date < today);
+    // Tareas de hoy
+    const todayTasks = tasks.filter(t => t.date === today);
+    const todayPending = todayTasks.filter(t => t.status !== 'done');
+    const todayDone = todayTasks.filter(t => t.status === 'done');
+
+    // Subtítulo dinámico
+    const subtitle = document.getElementById('midaySubtitle');
+    if (todayPending.length === 0 && overdue.length === 0 && todayDone.length > 0) {
+        subtitle.textContent = `¡Bien hecho! ${todayDone.length} tarea${todayDone.length>1?'s':''} completada${todayDone.length>1?'s':''} hoy`;
+    } else if (todayPending.length === 0 && todayDone.length === 0) {
+        subtitle.textContent = 'Sin tareas cargadas para hoy. ¿Algo importante que sumar?';
+    } else {
+        subtitle.textContent = `${todayPending.length} pendiente${todayPending.length!==1?'s':''}${todayDone.length?`, ${todayDone.length} ya completada${todayDone.length>1?'s':''}`:''}`;
+    }
+
+    // Atrasadas
+    const overdueSection = document.getElementById('midayOverdueSection');
+    if (overdue.length > 0) {
+        overdueSection.style.display = 'block';
+        document.getElementById('midayOverdueCount').textContent = overdue.length;
+        renderMidayTaskList('midayOverdueList', overdue, true);
+    } else {
+        overdueSection.style.display = 'none';
+    }
+
+    // Tareas de hoy (priorizadas: pendientes ordenadas por prioridad, completadas al final)
+    const prioOrder = { high:0, mid:1, low:2, none:3 };
+    const sortedToday = [...todayPending].sort((a,b) => (prioOrder[a.priority||'none']) - (prioOrder[b.priority||'none']));
+    const allToday = [...sortedToday, ...todayDone];
+    document.getElementById('midayTasksCount').textContent = allToday.length;
+    renderMidayTaskList('midayTasksList', allToday, false);
+
+    // Hábitos
+    const habitsDoneToday = habits.filter(h => h.completed && h.completed[today]);
+    document.getElementById('midayHabitsCount').textContent = `${habitsDoneToday.length}/${habits.length}`;
+    renderMidayHabits('midayHabitsList', habits, today);
+
+    // WIP warning
+    checkWIP(tasks);
+    // Reflexión
+    checkReflectionPrompt();
+}
+
+function renderMidayTaskList(containerId, taskList, isOverdue) {
+    const container = document.getElementById(containerId);
+    if (!taskList.length) {
+        container.innerHTML = '<div class="miday-empty">Nada por acá</div>';
+        return;
+    }
+    container.innerHTML = '';
+    taskList.forEach(t => {
+        const div = document.createElement('div');
+        const p = t.priority || 'none';
+        div.className = 'miday-task' + (p !== 'none' ? ' prio-' + p : '') + (isOverdue ? ' overdue' : '');
+        const recurTag = t.recurrence && t.recurrence !== 'none'
+            ? `<span class="recurring-tag"><i class="ti ti-repeat" style="font-size:11px;"></i> ${t.recurrence==='daily'?'Diaria':t.recurrence==='weekly'?'Semanal':'Mensual'}</span>`
+            : '';
+        const dateInfo = isOverdue
+            ? `<span style="color:var(--prio-high);font-weight:600;">${new Date(t.date+'T00:00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</span>`
+            : (t.status === 'done' ? '<span style="color:var(--success);">✓ Completada</span>' : `<span class="pill ${pillCls(t.status)}">${statusLabel(t.status)}</span>`);
+        div.innerHTML = `
+            <div class="miday-task-body">
+                <div class="miday-task-text"${t.status==='done'?' style="text-decoration:line-through;opacity:.6;"':''}>${t.text}</div>
+                <div class="miday-task-meta">${dateInfo} ${recurTag}</div>
+            </div>
+            <div style="display:flex;gap:4px;flex-shrink:0;">
+                ${t.status!=='done'?`<button type="button" class="btn sm ok" data-mid-done="${t.id}"><i class="ti ti-check"></i></button>`:''}
+                <button type="button" class="btn sm" data-mid-edit="${t.id}"><i class="ti ti-edit"></i></button>
+            </div>`;
+        div.querySelector('[data-mid-done]')?.addEventListener('click', async () => { await moveTask(t.id, 'done'); renderMiDia(); });
+        div.querySelector('[data-mid-edit]')?.addEventListener('click', () => openEditModal(t.id));
+        container.appendChild(div);
+    });
+}
+
+function renderMidayHabits(containerId, habits, today) {
+    const container = document.getElementById(containerId);
+    if (!habits.length) {
+        container.innerHTML = '<div class="miday-empty">No tenés hábitos cargados todavía. Andá a la pestaña Hábitos para agregar uno.</div>';
+        return;
+    }
+    container.innerHTML = '';
+    habits.forEach(h => {
+        const done = h.completed && h.completed[today];
+        const div = document.createElement('div');
+        div.className = 'miday-habit' + (done ? ' done' : '');
+        div.innerHTML = `
+            <div class="miday-habit-check">${done ? '<i class="ti ti-check"></i>' : ''}</div>
+            <div class="miday-habit-name">${h.name}</div>
+            <div class="miday-habit-streak">🔥 ${h.streak||0}</div>`;
+        div.addEventListener('click', async () => { await toggleDay(h.id, 0); renderMiDia(); });
+        container.appendChild(div);
+    });
+}
+
+// ===== WIP WARNING (Kanban dispersion) =====
+const WIP_LIMIT = 3;
+function checkWIP(tasks) {
+    const inProgress = tasks.filter(t => t.status === 'inProgress');
+    // Remover banner anterior si existe
+    const existing = document.getElementById('wipWarning');
+    if (existing) existing.remove();
+    if (inProgress.length > WIP_LIMIT) {
+        const banner = document.createElement('div');
+        banner.id = 'wipWarning';
+        banner.className = 'wip-warning';
+        banner.innerHTML = `
+            <i class="ti ti-alert-triangle"></i>
+            <div class="wip-warning-text">
+                <strong>Si todo es urgente, nada es urgente</strong>
+                Tenés ${inProgress.length} tareas "En progreso". Estás disperso — terminá algunas antes de seguir.
+            </div>`;
+        // Insertarlo al inicio de la página Mi Día
+        const miDiaPage = document.getElementById('miDia');
+        miDiaPage.insertBefore(banner, miDiaPage.firstChild);
+    }
+}
+
+// ===== REFLEXIÓN SEMANAL =====
+function getWeekId() {
+    // ISO week format YYYY-Www
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() + 4 - (d.getDay()||7));
+    const yearStart = new Date(d.getFullYear(),0,1);
+    const week = Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+    return `${d.getFullYear()}-W${String(week).padStart(2,'0')}`;
+}
+
+async function checkReflectionPrompt() {
+    if (!currentUID) return;
+    const reflections = await fbGet('reflections');
+    const currentWeek = getWeekId();
+    const dayOfWeek = new Date().getDay(); // 0=Dom, 1=Lun, ..., 6=Sab
+    // Mostrar prompt si: es domingo/lunes Y no reflexionó esta semana Y no la dismissed
+    const alreadyReflected = reflections.some(r => r.weekId === currentWeek);
+    const dismissed = sessionStorage.getItem('reflectionDismissed') === currentWeek;
+    const prompt = document.getElementById('reflectionPrompt');
+    if (!alreadyReflected && !dismissed && (dayOfWeek === 0 || dayOfWeek === 1)) {
+        prompt.style.display = 'flex';
+    } else {
+        prompt.style.display = 'none';
+    }
+}
+
+document.getElementById('openReflectionBtn').addEventListener('click', () => {
+    document.getElementById('reflectionModal').classList.add('on');
+});
+document.getElementById('closeReflectionBtn').addEventListener('click', () => {
+    document.getElementById('reflectionModal').classList.remove('on');
+    sessionStorage.setItem('reflectionDismissed', getWeekId());
+    document.getElementById('reflectionPrompt').style.display = 'none';
+});
+document.getElementById('reflectionModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('reflectionModal')) {
+        document.getElementById('reflectionModal').classList.remove('on');
+    }
+});
+document.getElementById('saveReflectionBtn').addEventListener('click', async () => {
+    const blockTxt = document.getElementById('reflectBlock').value.trim();
+    const improveTxt = document.getElementById('reflectImprove').value.trim();
+    if (!blockTxt && !improveTxt) { alert('Escribí al menos una respuesta'); return; }
+    const reflections = await fbGet('reflections');
+    reflections.push({
+        id: Date.now(),
+        weekId: getWeekId(),
+        block: blockTxt,
+        improve: improveTxt,
+        date: new Date().toLocaleDateString('es-ES')
+    });
+    await fbSet('reflections', reflections);
+    document.getElementById('reflectBlock').value = '';
+    document.getElementById('reflectImprove').value = '';
+    document.getElementById('reflectionModal').classList.remove('on');
+    document.getElementById('reflectionPrompt').style.display = 'none';
+    setStatus('Reflexión guardada ✓');
+});
+
 // ===== SWIPE EN CALENDARIO =====
 let calTouchStartX = 0, calTouchStartY = 0, calTouchEndX = 0;
 function setupCalendarSwipe() {
@@ -862,6 +1247,8 @@ document.querySelectorAll('#editTaskPrio .prio-dot').forEach(dot => dot.addEvent
     editSelPrio = dot.dataset.prio;
 }));
 
+let editSelRecur = 'none';
+
 async function openEditModal(taskId) {
     const tasks = await fbGet('tasks');
     const t = tasks.find(x => x.id === taskId);
@@ -869,11 +1256,14 @@ async function openEditModal(taskId) {
     editingTaskId = taskId;
     editSelISO = t.date;
     editSelPrio = t.priority || 'none';
+    editSelRecur = t.recurrence || 'none';
     editMcDate = new Date(t.date + 'T00:00:00');
     document.getElementById('editDpTxt').textContent = isoToDisp(t.date);
     document.getElementById('editTaskInput').value = t.text;
     document.querySelectorAll('#editTaskPrio .prio-dot').forEach(d => d.classList.remove('active'));
     document.querySelector(`#editTaskPrio .prio-dot[data-prio="${editSelPrio}"]`).classList.add('active');
+    document.querySelectorAll('#editTaskRecur .recur-opt').forEach(o => o.classList.remove('active'));
+    document.querySelector(`#editTaskRecur .recur-opt[data-recur="${editSelRecur}"]`).classList.add('active');
     document.getElementById('editModal').classList.add('on');
 }
 
@@ -899,11 +1289,13 @@ document.getElementById('saveEditBtn').addEventListener('click', async () => {
         t.text = text;
         t.date = editSelISO;
         t.priority = editSelPrio;
+        t.recurrence = editSelRecur;
         await fbSet('tasks', tasks);
     }
     closeEditModal();
     renderKanban();
     renderCalendar();
+    renderMiDia();
 });
 
 // Cerrar mini-cal del editor si se clickea afuera
