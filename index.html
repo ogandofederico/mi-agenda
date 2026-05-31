@@ -110,9 +110,9 @@
         .col-count { font-size:var(--fs-sm); font-weight:500; color:var(--text2); margin-left:auto; background:var(--bg); padding:2px 9px; border-radius:12px; }
         .card { background:var(--bg); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:9px; touch-action:none; box-shadow:0 1px 3px rgba(0,0,0,0.06); position:relative; }
         .card.dragging { opacity:.4; }
-        .card.prio-high { border-left:4px solid var(--prio-high); }
-        .card.prio-mid { border-left:4px solid var(--prio-mid); }
-        .card.prio-low { border-left:4px solid var(--prio-low); }
+        .card.prio-high { border-left:8px solid var(--prio-high); }
+        .card.prio-mid { border-left:8px solid var(--prio-mid); }
+        .card.prio-low { border-left:8px solid var(--prio-low); }
         .card-id { background:var(--bg2); padding:2px 7px; border-radius:4px; font-size:var(--fs-xs); font-weight:500; display:inline-block; margin-bottom:5px; }
         .card-date { font-size:var(--fs-xs); color:var(--text2); margin-bottom:4px; }
         .card-text { font-size:var(--fs-sm); margin-bottom:9px; word-break:break-word; line-height:1.4; }
@@ -147,13 +147,27 @@
         .cal-cell.dim { opacity:.3; pointer-events:none; }
         .cal-num { font-size:12px; font-weight:500; margin-bottom:4px; }
         .cal-badge { background:var(--bg-info); color:var(--info); padding:2px 6px; border-radius:3px; font-size:11px; display:inline-block; margin-top:2px; font-weight:500; }
+        .cal-dots { display:flex; gap:3px; justify-content:center; margin-top:4px; flex-wrap:wrap; }
+        .cal-prio-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+        .cal-prio-dot.dot-high { background:var(--prio-high); }
+        .cal-prio-dot.dot-mid { background:var(--prio-mid); }
+        .cal-prio-dot.dot-low { background:var(--prio-low); }
+        .cal-prio-dot.dot-none { background:var(--text3); }
+        .cal-more { font-size:9px; color:var(--text2); line-height:8px; }
 
         /* MODAL */
         .overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:999; align-items:center; justify-content:center; }
         .overlay.on { display:flex; }
         .modal { background:var(--bg); border-radius:var(--rl); padding:1.25rem; max-width:500px; width:92%; max-height:85vh; overflow-y:auto; }
         .modal-hdr { font-size:15px; font-weight:600; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; }
-        .modal-task { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--r); padding:10px; display:flex; align-items:center; gap:8px; margin-bottom:7px; }
+        .modal-task { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+        .modal-task.prio-high { border-left:8px solid var(--prio-high); }
+        .modal-task.prio-mid { border-left:8px solid var(--prio-mid); }
+        .modal-task.prio-low { border-left:8px solid var(--prio-low); }
+        .prio-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:var(--fs-xs); font-weight:600; }
+        .prio-badge-high { background:var(--prio-high-bg); color:var(--prio-high); }
+        .prio-badge-mid { background:var(--prio-mid-bg); color:var(--prio-mid); }
+        .prio-badge-low { background:var(--prio-low-bg); color:var(--prio-low); }
         .pill { display:inline-block; padding:2px 7px; border-radius:10px; font-size:11px; }
         .pill-todo { background:var(--bg2); color:var(--text2); }
         .pill-prog { background:#fff3cd; color:#856404; }
@@ -182,6 +196,12 @@
         .note-body-disp { font-size:13px; color:var(--text2); line-height:1.5; margin-bottom:7px; white-space:pre-wrap; }
         .note-foot { font-size:11px; color:var(--text3); display:flex; justify-content:space-between; align-items:center; gap:6px; }
         .empty { color:var(--text2); text-align:center; padding:2rem; font-size:13px; }
+
+        /* EDIT MODAL */
+        .edit-modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center; }
+        .edit-modal-bg.on { display:flex; }
+        .edit-modal { background:var(--bg); border-radius:var(--rl); padding:1.5rem; max-width:480px; width:92%; max-height:85vh; overflow-y:auto; }
+        .edit-modal-hdr { font-size:var(--fs-lg); font-weight:600; margin-bottom:1rem; display:flex; justify-content:space-between; align-items:center; }
     </style>
 </head>
 <body>
@@ -246,6 +266,13 @@
                 </div>
                 <label class="lbl">Descripción</label>
                 <input type="text" id="taskInput" placeholder="Descripción de la tarea..." />
+                <label class="lbl">Prioridad</label>
+                <div class="prio-dots" id="newTaskPrio" style="margin-bottom:12px;">
+                    <div class="prio-dot dot-high" data-prio="high" title="Urgente"></div>
+                    <div class="prio-dot dot-mid" data-prio="mid" title="Importante"></div>
+                    <div class="prio-dot dot-low" data-prio="low" title="Tranquilo"></div>
+                    <div class="prio-dot dot-none active" data-prio="none" title="Sin prioridad"></div>
+                </div>
                 <button type="button" class="btn primary" id="addTaskBtn"><i class="ti ti-plus"></i> Agregar Tarea</button>
                 <div style="margin-top:1.5rem;">
                     <div class="view-filter">
@@ -309,7 +336,7 @@
     </div>
 </div>
 
-<!-- MODAL -->
+<!-- MODAL CALENDARIO -->
 <div class="overlay" id="overlay">
     <div class="modal">
         <div class="modal-hdr">
@@ -317,6 +344,41 @@
             <button type="button" class="btn sm" id="closeModalBtn"><i class="ti ti-x"></i></button>
         </div>
         <div id="modalBody"></div>
+    </div>
+</div>
+
+<!-- MODAL EDICIÓN TAREA -->
+<div class="edit-modal-bg" id="editModal">
+    <div class="edit-modal">
+        <div class="edit-modal-hdr">
+            <span><i class="ti ti-edit"></i> Editar tarea</span>
+            <button type="button" class="btn sm" id="closeEditBtn"><i class="ti ti-x"></i></button>
+        </div>
+        <label class="lbl">Fecha</label>
+        <div class="dp-wrap">
+            <button type="button" class="dp-btn" id="editDpBtn">
+                <span id="editDpTxt">Seleccioná una fecha</span>
+                <i class="ti ti-calendar" style="font-size:16px;color:var(--text2);"></i>
+            </button>
+            <div class="mini-cal" id="editMiniCal">
+                <div class="mc-nav">
+                    <button type="button" class="btn sm" id="editMcPrev"><i class="ti ti-chevron-left"></i></button>
+                    <span id="editMcLbl"></span>
+                    <button type="button" class="btn sm" id="editMcNext"><i class="ti ti-chevron-right"></i></button>
+                </div>
+                <div class="mc-grid" id="editMcGrid"></div>
+            </div>
+        </div>
+        <label class="lbl">Descripción</label>
+        <input type="text" id="editTaskInput" />
+        <label class="lbl">Prioridad</label>
+        <div class="prio-dots" id="editTaskPrio" style="margin-bottom:12px;">
+            <div class="prio-dot dot-high" data-prio="high" title="Urgente"></div>
+            <div class="prio-dot dot-mid" data-prio="mid" title="Importante"></div>
+            <div class="prio-dot dot-low" data-prio="low" title="Tranquilo"></div>
+            <div class="prio-dot dot-none" data-prio="none" title="Sin prioridad"></div>
+        </div>
+        <button type="button" class="btn primary" id="saveEditBtn"><i class="ti ti-check"></i> Guardar cambios</button>
     </div>
 </div>
 
@@ -417,7 +479,7 @@ document.getElementById('tabBar').addEventListener('click', e=>{
 });
 
 // ===== MINI CAL =====
-let mcDate=new Date(), selISO='';
+let mcDate=new Date(), selISO='', selPrio='none';
 function renderMiniCal() {
     const y=mcDate.getFullYear(),m=mcDate.getMonth();
     document.getElementById('mcLbl').textContent=new Date(y,m).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
@@ -446,6 +508,13 @@ function getMonday(d) { const dt=new Date(d),day=dt.getDay(); dt.setDate(dt.getD
 document.getElementById('prevWeekBtn').addEventListener('click',()=>{ weekStart.setDate(weekStart.getDate()-7); renderKanban(); });
 document.getElementById('nextWeekBtn').addEventListener('click',()=>{ weekStart.setDate(weekStart.getDate()+7); renderKanban(); });
 document.getElementById('thisWeekBtn').addEventListener('click',()=>{ weekStart=getMonday(new Date()); renderKanban(); });
+
+// Selector de prioridad en el form de nueva tarea
+document.querySelectorAll('#newTaskPrio .prio-dot').forEach(dot => dot.addEventListener('click', e => {
+    document.querySelectorAll('#newTaskPrio .prio-dot').forEach(d => d.classList.remove('active'));
+    dot.classList.add('active');
+    selPrio = dot.dataset.prio;
+}));
 
 // Filtro de vista
 document.querySelectorAll('.view-btn').forEach(btn => btn.addEventListener('click', e => {
@@ -477,10 +546,13 @@ document.getElementById('addTaskBtn').addEventListener('click', async ()=>{
     if(!selISO){alert('Seleccioná una fecha');return;}
     if(!text){alert('Escribí una descripción');return;}
     const tasks=await fbGet('tasks');
-    tasks.push({id:Date.now(),text,date:selISO,status:'todo'});
+    tasks.push({id:Date.now(),text,date:selISO,status:'todo',priority:selPrio});
     await fbSet('tasks',tasks);
-    document.getElementById('taskInput').value=''; selISO='';
+    document.getElementById('taskInput').value=''; selISO=''; selPrio='none';
     document.getElementById('dpTxt').textContent='Seleccioná una fecha';
+    // Resetear puntitos a "ninguna"
+    document.querySelectorAll('#newTaskPrio .prio-dot').forEach(d => d.classList.remove('active'));
+    document.querySelector('#newTaskPrio .dot-none').classList.add('active');
     renderKanban(); renderCalendar();
 });
 document.getElementById('taskInput').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('addTaskBtn').click(); });
@@ -534,6 +606,7 @@ async function renderKanban() {
                 </div>
                 <div class="card-actions">
                     ${col.key!=='done'?`<button type="button" class="btn sm ok" data-move="${t.id}"><i class="ti ti-check"></i> Completar</button>`:''}
+                    <button type="button" class="btn sm" data-edit="${t.id}"><i class="ti ti-edit"></i> Editar</button>
                     <button type="button" class="btn sm del" data-del="${t.id}"><i class="ti ti-trash"></i> Eliminar</button>
                 </div>
                 <div class="move-btns">
@@ -544,6 +617,7 @@ async function renderKanban() {
                 if (confirm('¿Eliminar esta tarea?')) delTask(t.id);
             });
             card.querySelector('[data-move]')?.addEventListener('click',()=>moveTask(t.id,'done'));
+            card.querySelector('[data-edit]')?.addEventListener('click', e => { e.stopPropagation(); openEditModal(t.id); });
             card.querySelectorAll('[data-tomove]').forEach(btn=>btn.addEventListener('click',()=>moveTask(t.id,btn.dataset.tostatus)));
             card.querySelectorAll('.prio-dot').forEach(dot => dot.addEventListener('click', async e => {
                 e.stopPropagation();
@@ -560,6 +634,97 @@ async function setPriority(id, prio) {
     const t = tasks.find(x => x.id === id);
     if (t) { t.priority = prio; await fbSet('tasks', tasks); renderKanban(); }
 }
+
+
+// ===== MODAL EDICIÓN DE TAREAS =====
+let editingTaskId = null;
+let editMcDate = new Date();
+let editSelISO = '';
+let editSelPrio = 'none';
+
+function renderEditMiniCal() {
+    const y = editMcDate.getFullYear(), m = editMcDate.getMonth();
+    document.getElementById('editMcLbl').textContent = new Date(y,m).toLocaleDateString('es-ES',{month:'long',year:'numeric'});
+    const grid = document.getElementById('editMcGrid');
+    grid.innerHTML = ['D','L','M','M','J','V','S'].map(d=>`<div class="mc-hdr">${d}</div>`).join('');
+    const first=new Date(y,m,1).getDay(), days=new Date(y,m+1,0).getDate(), prev=new Date(y,m,0).getDate(), tod=isoToday();
+    for(let i=first-1;i>=0;i--) grid.innerHTML+=`<div class="mc-d dim">${prev-i}</div>`;
+    for(let d=1;d<=days;d++){
+        const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        grid.innerHTML+=`<div class="mc-d${iso===editSelISO?' sel':''}${iso===tod?' tod':''}" data-iso="${iso}">${d}</div>`;
+    }
+    grid.querySelectorAll('.mc-d:not(.dim)').forEach(el=>el.addEventListener('click',e=>{
+        e.stopPropagation(); editSelISO=el.dataset.iso;
+        document.getElementById('editDpTxt').textContent=isoToDisp(editSelISO);
+        document.getElementById('editMiniCal').classList.remove('open'); renderEditMiniCal();
+    }));
+}
+
+document.getElementById('editDpBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    document.getElementById('editMiniCal').classList.toggle('open');
+    renderEditMiniCal();
+});
+document.getElementById('editMcPrev').addEventListener('click', e => { e.stopPropagation(); editMcDate.setMonth(editMcDate.getMonth()-1); renderEditMiniCal(); });
+document.getElementById('editMcNext').addEventListener('click', e => { e.stopPropagation(); editMcDate.setMonth(editMcDate.getMonth()+1); renderEditMiniCal(); });
+
+document.querySelectorAll('#editTaskPrio .prio-dot').forEach(dot => dot.addEventListener('click', () => {
+    document.querySelectorAll('#editTaskPrio .prio-dot').forEach(d => d.classList.remove('active'));
+    dot.classList.add('active');
+    editSelPrio = dot.dataset.prio;
+}));
+
+async function openEditModal(taskId) {
+    const tasks = await fbGet('tasks');
+    const t = tasks.find(x => x.id === taskId);
+    if (!t) return;
+    editingTaskId = taskId;
+    editSelISO = t.date;
+    editSelPrio = t.priority || 'none';
+    editMcDate = new Date(t.date + 'T00:00:00');
+    document.getElementById('editDpTxt').textContent = isoToDisp(t.date);
+    document.getElementById('editTaskInput').value = t.text;
+    document.querySelectorAll('#editTaskPrio .prio-dot').forEach(d => d.classList.remove('active'));
+    document.querySelector(`#editTaskPrio .prio-dot[data-prio="${editSelPrio}"]`).classList.add('active');
+    document.getElementById('editModal').classList.add('on');
+}
+
+function closeEditModal() {
+    document.getElementById('editModal').classList.remove('on');
+    document.getElementById('editMiniCal').classList.remove('open');
+    editingTaskId = null;
+}
+
+document.getElementById('closeEditBtn').addEventListener('click', closeEditModal);
+document.getElementById('editModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('editModal')) closeEditModal();
+});
+
+document.getElementById('saveEditBtn').addEventListener('click', async () => {
+    if (!editingTaskId) return;
+    const text = document.getElementById('editTaskInput').value.trim();
+    if (!editSelISO) { alert('Seleccioná una fecha'); return; }
+    if (!text) { alert('Escribí una descripción'); return; }
+    const tasks = await fbGet('tasks');
+    const t = tasks.find(x => x.id === editingTaskId);
+    if (t) {
+        t.text = text;
+        t.date = editSelISO;
+        t.priority = editSelPrio;
+        await fbSet('tasks', tasks);
+    }
+    closeEditModal();
+    renderKanban();
+    renderCalendar();
+});
+
+// Cerrar mini-cal del editor si se clickea afuera
+document.addEventListener('click', e => {
+    if (!e.target.closest('#editModal .dp-wrap')) {
+        const mc = document.getElementById('editMiniCal');
+        if (mc) mc.classList.remove('open');
+    }
+});
 
 // ===== CALENDARIO =====
 document.getElementById('prevMonthBtn').addEventListener('click',()=>{calDate.setMonth(calDate.getMonth()-1);renderCalendar();});
@@ -581,7 +746,16 @@ async function renderCalendar() {
         const dt=tasks.filter(t=>t.date===iso);
         const cell=document.createElement('div');
         cell.className='cal-cell'+(iso===tod?' today-cell':'');
-        cell.innerHTML=`<div class="cal-num">${day}</div>${dt.length?`<div class="cal-badge">${dt.length} tarea${dt.length>1?'s':''}</div>`:''}`;
+        let dotsHTML = '';
+        if (dt.length) {
+            const dots = dt.slice(0, 5).map(t => {
+                const p = t.priority || 'none';
+                return `<span class="cal-prio-dot dot-${p}"></span>`;
+            }).join('');
+            const more = dt.length > 5 ? `<span class="cal-more">+${dt.length-5}</span>` : '';
+            dotsHTML = `<div class="cal-dots">${dots}${more}</div>`;
+        }
+        cell.innerHTML=`<div class="cal-num">${day}</div>${dt.length?`<div class="cal-badge">${dt.length} tarea${dt.length>1?'s':''}</div>${dotsHTML}`:''}`;
         const snap=[...dt]; cell.addEventListener('click',()=>openModal(iso,snap)); grid.appendChild(cell);
     }
     const rem=(first+dim)%7===0?0:7-(first+dim)%7;
@@ -592,7 +766,18 @@ function openModal(iso,dayTasks) {
     document.getElementById('modalTitle').textContent=new Date(iso+'T00:00:00').toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     const body=document.getElementById('modalBody');
     if(!dayTasks.length){body.innerHTML='<p class="empty">Sin tareas este día</p>';}
-    else{ body.innerHTML=''; dayTasks.forEach(t=>{ const div=document.createElement('div'); div.className='modal-task'; div.innerHTML=`<div style="flex:1;"><div style="font-weight:500;font-size:13px;margin-bottom:4px;">${t.text}</div><span class="pill ${pillCls(t.status)}">${statusLabel(t.status)}</span></div><div style="display:flex;gap:4px;">${t.status!=='done'?`<button type="button" class="btn sm ok" data-id="${t.id}"><i class="ti ti-check"></i> Completar</button>`:''}</div>`; div.querySelector('[data-id]')?.addEventListener('click',async()=>{ await moveTask(t.id,'done'); closeModal(); renderCalendar(); }); body.appendChild(div); }); }
+    else{ body.innerHTML='';
+        dayTasks.forEach(t => {
+            const div = document.createElement('div');
+            const p = t.priority || 'none';
+            div.className = 'modal-task' + (p !== 'none' ? ' prio-' + p : '');
+            const prioLabel = { high: 'Urgente', mid: 'Importante', low: 'Tranquilo', none: '' }[p];
+            const prioBadge = p !== 'none' ? `<span class="prio-badge prio-badge-${p}">${prioLabel}</span>` : '';
+            div.innerHTML = `<div style="flex:1;"><div style="font-weight:500;font-size:var(--fs-sm);margin-bottom:6px;">${t.text}</div><div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="pill ${pillCls(t.status)}">${statusLabel(t.status)}</span>${prioBadge}</div></div><div style="display:flex;gap:4px;flex-wrap:wrap;">${t.status!=='done'?`<button type="button" class="btn sm ok" data-id="${t.id}"><i class="ti ti-check"></i> Completar</button>`:''}</div>`;
+            div.querySelector('[data-id]')?.addEventListener('click', async () => { await moveTask(t.id,'done'); closeModal(); renderCalendar(); });
+            body.appendChild(div);
+        });
+    }
     document.getElementById('overlay').classList.add('on');
 }
 function closeModal(){document.getElementById('overlay').classList.remove('on');}
