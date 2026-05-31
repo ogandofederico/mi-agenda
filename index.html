@@ -9,22 +9,32 @@
         * { margin:0; padding:0; box-sizing:border-box; }
         :root {
             --bg:#fff; --bg2:#f5f5f5; --bg3:#efefef;
-            --text:#1a1a1a; --text2:#666; --text3:#999;
-            --info:#0066cc; --danger:#cc0000; --success:#008800;
-            --border:rgba(0,0,0,0.12); --border2:rgba(0,0,0,0.22);
-            --bg-info:#e6f1fb; --bg-danger:#fcebeb; --bg-success:#e8f5e9;
+            --text:#1a1a1a; --text2:#555; --text3:#888;
+            --info:#0066cc; --danger:#d32f2f; --success:#2e7d32;
+            --border:rgba(0,0,0,0.15); --border2:rgba(0,0,0,0.28);
+            --bg-info:#e3f2fd; --bg-danger:#ffcdd2; --bg-success:#c8e6c9;
+            --prio-high:#e53935; --prio-mid:#fb8c00; --prio-low:#43a047;
+            --prio-high-bg:#ffebee; --prio-mid-bg:#fff3e0; --prio-low-bg:#e8f5e9;
+            --col-todo-bg:#fff8e1; --col-prog-bg:#e1f5fe; --col-done-bg:#e8f5e9;
             --r:8px; --rl:12px;
+            --fs-base:15px; --fs-sm:13px; --fs-xs:12px; --fs-lg:18px; --fs-xl:22px;
+        }
+        @media (max-width: 600px) {
+            :root { --fs-base:16px; --fs-sm:14px; --fs-xs:12px; --fs-lg:19px; --fs-xl:23px; }
         }
         @media (prefers-color-scheme:dark) {
             :root {
                 --bg:#1a1a1a; --bg2:#2d2d2d; --bg3:#0d0d0d;
-                --text:#fff; --text2:#999; --text3:#666;
-                --info:#85b7eb; --danger:#f09595; --success:#81c784;
-                --border:rgba(255,255,255,0.1); --border2:rgba(255,255,255,0.2);
-                --bg-info:#0c447c; --bg-danger:#501313; --bg-success:#1b5e20;
+                --text:#fff; --text2:#bbb; --text3:#888;
+                --info:#64b5f6; --danger:#ef5350; --success:#66bb6a;
+                --border:rgba(255,255,255,0.15); --border2:rgba(255,255,255,0.28);
+                --bg-info:#1565c0; --bg-danger:#b71c1c; --bg-success:#2e7d32;
+                --prio-high:#ef5350; --prio-mid:#ffa726; --prio-low:#66bb6a;
+                --prio-high-bg:#4a1818; --prio-mid-bg:#4a2c0e; --prio-low-bg:#1b3a1e;
+                --col-todo-bg:#3d3318; --col-prog-bg:#0d3a4f; --col-done-bg:#1b3a1e;
             }
         }
-        body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg3); color:var(--text); }
+        body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg3); color:var(--text); font-size:var(--fs-base); }
 
         /* LOGIN */
         #loginScreen { display:flex; align-items:center; justify-content:center; min-height:100vh; }
@@ -48,21 +58,21 @@
 
         .app { max-width:1400px; margin:0 auto; padding:1rem; }
         .tabs { display:flex; gap:4px; margin-bottom:1.5rem; border-bottom:0.5px solid var(--border); flex-wrap:wrap; }
-        .tab { padding:10px 14px; cursor:pointer; border:none; background:transparent; border-bottom:2px solid transparent; font-size:13px; color:var(--text2); display:flex; align-items:center; gap:5px; transition:all .2s; }
+        .tab { padding:12px 16px; cursor:pointer; border:none; background:transparent; border-bottom:2px solid transparent; font-size:var(--fs-sm); color:var(--text2); display:flex; align-items:center; gap:6px; transition:all .2s; font-weight:500; }
         .tab.active { border-bottom-color:var(--text); color:var(--text); font-weight:500; }
         .page { display:none; }
         .page.active { display:block; }
         .panel { background:var(--bg); border:0.5px solid var(--border); border-radius:var(--rl); padding:1.25rem; margin-bottom:1rem; }
-        .ph { font-size:17px; font-weight:500; margin-bottom:1.25rem; display:flex; align-items:center; gap:7px; }
-        .lbl { font-size:11px; font-weight:500; color:var(--text2); display:block; margin-bottom:5px; }
-        input[type=text], textarea { width:100%; padding:9px 10px; border:0.5px solid var(--border); border-radius:var(--r); font-size:13px; background:var(--bg); color:var(--text); font-family:inherit; margin-bottom:8px; }
+        .ph { font-size:var(--fs-xl); font-weight:600; margin-bottom:1.25rem; display:flex; align-items:center; gap:8px; }
+        .lbl { font-size:var(--fs-xs); font-weight:600; color:var(--text2); display:block; margin-bottom:6px; text-transform:uppercase; letter-spacing:0.3px; }
+        input[type=text], textarea { width:100%; padding:11px 12px; border:0.5px solid var(--border); border-radius:var(--r); font-size:var(--fs-sm); background:var(--bg); color:var(--text); font-family:inherit; margin-bottom:8px; }
         input:focus, textarea:focus { outline:none; border-color:var(--info); }
         textarea { resize:vertical; }
-        .btn { padding:9px 12px; border:0.5px solid var(--border2); background:transparent; border-radius:var(--r); cursor:pointer; font-size:13px; color:var(--text); display:inline-flex; align-items:center; gap:5px; transition:background .2s; }
+        .btn { padding:10px 14px; border:0.5px solid var(--border2); background:transparent; border-radius:var(--r); cursor:pointer; font-size:var(--fs-sm); color:var(--text); display:inline-flex; align-items:center; gap:5px; transition:background .2s; font-weight:500; }
         .btn:hover { background:var(--bg2); }
         .btn.primary { background:var(--bg-info); color:var(--info); border:none; width:100%; justify-content:center; margin-bottom:8px; }
-        .btn.sm { padding:5px 8px; font-size:12px; width:auto; }
-        .btn.del { color:var(--danger); }
+        .btn.sm { padding:7px 11px; font-size:var(--fs-xs); width:auto; font-weight:500; }
+        .btn.del { color:var(--danger); font-weight:600; }
         .btn.del:hover { background:var(--bg-danger); }
         .btn.ok { color:var(--success); }
         .btn.ok:hover { background:var(--bg-success); }
@@ -86,18 +96,46 @@
         /* KANBAN */
         .week-nav { display:flex; gap:8px; justify-content:center; align-items:center; margin-bottom:1rem; flex-wrap:wrap; }
         .week-lbl { font-size:13px; font-weight:500; min-width:160px; text-align:center; }
-        .kanban { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; }
-        .col { background:var(--bg2); border-radius:var(--r); padding:10px; min-height:350px; }
-        .col.drag-over { background:var(--bg-info); }
-        .col-hdr { font-size:12px; font-weight:600; margin-bottom:10px; display:flex; align-items:center; gap:5px; }
-        .card { background:var(--bg); border:0.5px solid var(--border); border-radius:var(--r); padding:10px; margin-bottom:7px; touch-action:none; }
+        .kanban { display:grid; grid-template-columns:repeat(3, 1fr); gap:1rem; }
+        @media (max-width:768px) {
+            .kanban { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:0.75rem; padding-bottom:8px; margin:0 -1rem; padding-left:1rem; padding-right:1rem; }
+            .col { flex:0 0 85%; scroll-snap-align:start; }
+        }
+        .col { border-radius:var(--r); padding:14px; min-height:350px; border:1px solid var(--border); }
+        .col[data-status="todo"] { background:var(--col-todo-bg); }
+        .col[data-status="inProgress"] { background:var(--col-prog-bg); }
+        .col[data-status="done"] { background:var(--col-done-bg); }
+        .col.drag-over { outline:2px dashed var(--info); outline-offset:-2px; }
+        .col-hdr { font-size:var(--fs-lg); font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:7px; }
+        .col-count { font-size:var(--fs-sm); font-weight:500; color:var(--text2); margin-left:auto; background:var(--bg); padding:2px 9px; border-radius:12px; }
+        .card { background:var(--bg); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:9px; touch-action:none; box-shadow:0 1px 3px rgba(0,0,0,0.06); position:relative; }
         .card.dragging { opacity:.4; }
-        .card-id { background:var(--bg2); padding:1px 5px; border-radius:3px; font-size:10px; font-weight:500; display:inline-block; margin-bottom:3px; }
-        .card-date { font-size:11px; color:var(--text2); margin-bottom:3px; }
-        .card-text { font-size:13px; margin-bottom:7px; word-break:break-word; }
-        .card-actions { display:flex; gap:3px; flex-wrap:wrap; }
-        .move-btns { display:none; gap:3px; margin-top:6px; }
+        .card.prio-high { border-left:4px solid var(--prio-high); }
+        .card.prio-mid { border-left:4px solid var(--prio-mid); }
+        .card.prio-low { border-left:4px solid var(--prio-low); }
+        .card-id { background:var(--bg2); padding:2px 7px; border-radius:4px; font-size:var(--fs-xs); font-weight:500; display:inline-block; margin-bottom:5px; }
+        .card-date { font-size:var(--fs-xs); color:var(--text2); margin-bottom:4px; }
+        .card-text { font-size:var(--fs-sm); margin-bottom:9px; word-break:break-word; line-height:1.4; }
+        .card-actions { display:flex; gap:5px; flex-wrap:wrap; }
+        .card-actions .btn { flex:1; justify-content:center; min-height:38px; }
+        .prio-dots { display:flex; gap:4px; margin-bottom:8px; }
+        .prio-dot { width:18px; height:18px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:all .15s; }
+        .prio-dot:hover { transform:scale(1.15); }
+        .prio-dot.dot-high { background:var(--prio-high); }
+        .prio-dot.dot-mid { background:var(--prio-mid); }
+        .prio-dot.dot-low { background:var(--prio-low); }
+        .prio-dot.dot-none { background:var(--bg2); border:2px solid var(--border2); }
+        .prio-dot.active { border-color:var(--text); transform:scale(1.15); }
+        .move-btns { display:none; gap:4px; margin-top:6px; }
         @media (pointer:coarse) { .move-btns { display:flex; } }
+        .move-btns .btn { flex:1; justify-content:center; min-height:36px; font-size:var(--fs-xs); }
+        .scroll-hint { display:none; text-align:center; font-size:var(--fs-xs); color:var(--text2); margin-bottom:8px; }
+        @media (max-width:768px) { .scroll-hint { display:block; } }
+
+        /* FILTRO HOY/SEMANA/TODO */
+        .view-filter { display:flex; gap:6px; justify-content:center; margin-bottom:1rem; background:var(--bg2); padding:5px; border-radius:var(--r); }
+        .view-btn { flex:1; padding:9px 12px; border:none; background:transparent; border-radius:6px; cursor:pointer; font-size:var(--fs-sm); color:var(--text2); transition:all .2s; font-weight:500; }
+        .view-btn.active { background:var(--bg); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,0.08); font-weight:600; }
 
         /* CALENDARIO */
         .cal-nav { display:flex; gap:8px; justify-content:center; align-items:center; margin-bottom:1rem; flex-wrap:wrap; }
@@ -209,12 +247,20 @@
                 <label class="lbl">Descripción</label>
                 <input type="text" id="taskInput" placeholder="Descripción de la tarea..." />
                 <button type="button" class="btn primary" id="addTaskBtn"><i class="ti ti-plus"></i> Agregar Tarea</button>
-                <div class="week-nav" style="margin-top:1.25rem;">
-                    <button type="button" class="btn sm" id="prevWeekBtn"><i class="ti ti-chevron-left"></i></button>
-                    <div class="week-lbl" id="weekLbl"></div>
-                    <button type="button" class="btn sm" id="nextWeekBtn"><i class="ti ti-chevron-right"></i></button>
-                    <button type="button" class="btn sm" id="thisWeekBtn">Esta semana</button>
+                <div style="margin-top:1.5rem;">
+                    <div class="view-filter">
+                        <button type="button" class="view-btn active" data-view="hoy">Hoy</button>
+                        <button type="button" class="view-btn" data-view="semana">Esta semana</button>
+                        <button type="button" class="view-btn" data-view="todo">Todo</button>
+                    </div>
+                    <div class="week-nav" id="weekNav">
+                        <button type="button" class="btn sm" id="prevWeekBtn"><i class="ti ti-chevron-left"></i></button>
+                        <div class="week-lbl" id="weekLbl"></div>
+                        <button type="button" class="btn sm" id="nextWeekBtn"><i class="ti ti-chevron-right"></i></button>
+                        <button type="button" class="btn sm" id="thisWeekBtn">Hoy</button>
+                    </div>
                 </div>
+                <div class="scroll-hint">← Deslizá para ver las otras columnas →</div>
                 <div class="kanban" id="kanban"></div>
             </div>
         </div>
@@ -395,11 +441,23 @@ document.getElementById('mcNext').addEventListener('click',e=>{ e.stopPropagatio
 document.addEventListener('click',e=>{ if(!e.target.closest('.dp-wrap')) document.getElementById('miniCal').classList.remove('open'); });
 
 // ===== SEMANA =====
-let weekStart=getMonday(new Date()), calDate=new Date();
+let weekStart=getMonday(new Date()), calDate=new Date(), currentView='hoy';
 function getMonday(d) { const dt=new Date(d),day=dt.getDay(); dt.setDate(dt.getDate()-day+(day===0?-6:1)); dt.setHours(0,0,0,0); return dt; }
 document.getElementById('prevWeekBtn').addEventListener('click',()=>{ weekStart.setDate(weekStart.getDate()-7); renderKanban(); });
 document.getElementById('nextWeekBtn').addEventListener('click',()=>{ weekStart.setDate(weekStart.getDate()+7); renderKanban(); });
 document.getElementById('thisWeekBtn').addEventListener('click',()=>{ weekStart=getMonday(new Date()); renderKanban(); });
+
+// Filtro de vista
+document.querySelectorAll('.view-btn').forEach(btn => btn.addEventListener('click', e => {
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    document.getElementById('weekNav').style.display = currentView === 'semana' ? 'flex' : 'none';
+    if (currentView === 'semana') weekStart = getMonday(new Date());
+    renderKanban();
+}));
+// Inicialmente ocultar nav de semana porque arrancamos en "hoy"
+document.getElementById('weekNav').style.display = 'none';
 
 // ===== DRAG & DROP =====
 let dragId=null;
@@ -433,30 +491,74 @@ async function moveTask(id,status) { const tasks=await fbGet('tasks'); const t=t
 async function renderKanban() {
     if(!currentUID) return;
     const tasks=await fbGet('tasks');
-    const weekEnd=new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6); weekEnd.setHours(23,59,59);
-    document.getElementById('weekLbl').textContent=`${weekStart.toLocaleDateString('es-ES',{day:'numeric',month:'short'})} – ${weekEnd.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}`;
-    const wt=tasks.filter(t=>{const d=new Date(t.date+'T00:00:00');return d>=weekStart&&d<=weekEnd;});
-    const cols=[{key:'todo',label:'To-Do',icon:'ti-circle'},{key:'inProgress',label:'In Progress',icon:'ti-circle-dotted'},{key:'done',label:'Done',icon:'ti-circle-check'}];
+    const today = isoToday();
+    let filtered;
+    if (currentView === 'hoy') {
+        filtered = tasks.filter(t => t.date === today);
+    } else if (currentView === 'semana') {
+        const weekEnd=new Date(weekStart); weekEnd.setDate(weekEnd.getDate()+6); weekEnd.setHours(23,59,59);
+        document.getElementById('weekLbl').textContent=`${weekStart.toLocaleDateString('es-ES',{day:'numeric',month:'short'})} – ${weekEnd.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}`;
+        filtered = tasks.filter(t=>{const d=new Date(t.date+'T00:00:00');return d>=weekStart&&d<=weekEnd;});
+    } else {
+        filtered = tasks;
+    }
+
+    const cols=[
+        {key:'todo',label:'To-Do',icon:'ti-circle'},
+        {key:'inProgress',label:'In Progress',icon:'ti-circle-dotted'},
+        {key:'done',label:'Done',icon:'ti-circle-check'}
+    ];
     const kanban=document.getElementById('kanban'); kanban.innerHTML='';
     cols.forEach(col=>{
-        const ct=wt.filter(t=>t.status===col.key);
+        const ct=filtered.filter(t=>t.status===col.key);
         const div=document.createElement('div'); div.className='col'; div.dataset.status=col.key;
-        div.innerHTML=`<div class="col-hdr"><i class="ti ${col.icon}"></i> ${col.label} (${ct.length})</div>`;
+        div.innerHTML=`<div class="col-hdr"><i class="ti ${col.icon}"></i> <span>${col.label}</span> <span class="col-count">${ct.length}</span></div>`;
         div.addEventListener('dragover',e=>e.preventDefault());
         div.addEventListener('dragenter',()=>div.classList.add('drag-over'));
         div.addEventListener('dragleave',e=>{if(!div.contains(e.relatedTarget))div.classList.remove('drag-over');});
         div.addEventListener('drop',async e=>{ e.preventDefault(); div.classList.remove('drag-over'); if(dragId) await moveTask(dragId,col.key); });
         ct.forEach(t=>{
-            const card=document.createElement('div'); card.className='card';
+            const card=document.createElement('div');
+            const prio = t.priority || 'none';
+            card.className='card' + (prio !== 'none' ? ' prio-' + prio : '');
             const others=cols.filter(c=>c.key!==col.key);
-            card.innerHTML=`<div class="card-id">#${String(t.id).slice(-4)}</div><div class="card-date">${formatShort(t.date)}</div><div class="card-text">${t.text}</div><div class="card-actions">${col.key!=='done'?`<button type="button" class="btn sm ok" data-move="${t.id}"><i class="ti ti-check"></i> Completar</button>`:''}<button type="button" class="btn sm del" data-del="${t.id}"><i class="ti ti-x"></i></button></div><div class="move-btns">${others.map(c=>`<button type="button" class="btn sm" data-tomove="${t.id}" data-tostatus="${c.key}" style="flex:1;justify-content:center;font-size:11px;">→ ${c.label}</button>`).join('')}</div>`;
-            card.querySelector('[data-del]')?.addEventListener('click',()=>delTask(t.id));
+            card.innerHTML = `
+                <div class="card-id">#${String(t.id).slice(-4)}</div>
+                <div class="card-date">${formatShort(t.date)}</div>
+                <div class="card-text">${t.text}</div>
+                <div class="prio-dots">
+                    <div class="prio-dot dot-high${prio==='high'?' active':''}" data-prio="high" title="Urgente"></div>
+                    <div class="prio-dot dot-mid${prio==='mid'?' active':''}" data-prio="mid" title="Importante"></div>
+                    <div class="prio-dot dot-low${prio==='low'?' active':''}" data-prio="low" title="Tranquilo"></div>
+                    <div class="prio-dot dot-none${prio==='none'?' active':''}" data-prio="none" title="Sin prioridad"></div>
+                </div>
+                <div class="card-actions">
+                    ${col.key!=='done'?`<button type="button" class="btn sm ok" data-move="${t.id}"><i class="ti ti-check"></i> Completar</button>`:''}
+                    <button type="button" class="btn sm del" data-del="${t.id}"><i class="ti ti-trash"></i> Eliminar</button>
+                </div>
+                <div class="move-btns">
+                    ${others.map(c=>`<button type="button" class="btn sm" data-tomove="${t.id}" data-tostatus="${c.key}">→ ${c.label}</button>`).join('')}
+                </div>`;
+            card.querySelector('[data-del]')?.addEventListener('click', e => {
+                e.stopPropagation();
+                if (confirm('¿Eliminar esta tarea?')) delTask(t.id);
+            });
             card.querySelector('[data-move]')?.addEventListener('click',()=>moveTask(t.id,'done'));
             card.querySelectorAll('[data-tomove]').forEach(btn=>btn.addEventListener('click',()=>moveTask(t.id,btn.dataset.tostatus)));
+            card.querySelectorAll('.prio-dot').forEach(dot => dot.addEventListener('click', async e => {
+                e.stopPropagation();
+                await setPriority(t.id, dot.dataset.prio);
+            }));
             setupDnD(card,t.id); div.appendChild(card);
         });
         kanban.appendChild(div);
     });
+}
+
+async function setPriority(id, prio) {
+    const tasks = await fbGet('tasks');
+    const t = tasks.find(x => x.id === id);
+    if (t) { t.priority = prio; await fbSet('tasks', tasks); renderKanban(); }
 }
 
 // ===== CALENDARIO =====
@@ -514,8 +616,8 @@ async function renderHabits() {
     habits.forEach(h=>{
         const days=Array.from({length:30},(_,i)=>{const d=new Date(today);d.setDate(d.getDate()-(29-i));const ds=d.toISOString().split('T')[0];return{ds,done:!!(h.completed&&h.completed[ds]),isToday:(29-i)===0,off:29-i};});
         const card=document.createElement('div');card.className='habit-card';
-        card.innerHTML=`<div class="habit-hdr"><div><div class="habit-name">${h.name}</div><div class="habit-streak">🔥 Racha: ${h.streak||0} día${(h.streak||0)!==1?'s':''}</div></div><button type="button" class="btn sm del" data-del="${h.id}"><i class="ti ti-x"></i></button></div><div class="hgrid">${days.map(d=>`<div class="hday${d.done?' done':''}${d.isToday?' hoy':''}" data-off="${d.off}" title="${new Date(d.ds+'T00:00:00').toLocaleDateString('es-ES')}"></div>`).join('')}</div><button type="button" class="btn sm${h.completed&&h.completed[tod]?' ok':''}" data-hoy="${h.id}" style="width:100%;justify-content:center;"><i class="ti ti-check"></i> Marcar hoy</button>`;
-        card.querySelector('[data-del]').addEventListener('click',async()=>{ const h2=await fbGet('habits'); await fbSet('habits',h2.filter(x=>x.id!==h.id)); renderHabits(); });
+        card.innerHTML=`<div class="habit-hdr"><div><div class="habit-name">${h.name}</div><div class="habit-streak">🔥 Racha: ${h.streak||0} día${(h.streak||0)!==1?'s':''}</div></div><button type="button" class="btn sm del" data-del="${h.id}"><i class="ti ti-trash"></i> Eliminar</button></div><div class="hgrid">${days.map(d=>`<div class="hday${d.done?' done':''}${d.isToday?' hoy':''}" data-off="${d.off}" title="${new Date(d.ds+'T00:00:00').toLocaleDateString('es-ES')}"></div>`).join('')}</div><button type="button" class="btn sm${h.completed&&h.completed[tod]?' ok':''}" data-hoy="${h.id}" style="width:100%;justify-content:center;"><i class="ti ti-check"></i> Marcar hoy</button>`;
+        card.querySelector('[data-del]').addEventListener('click',async()=>{ if(!confirm('¿Eliminar este hábito? Se perderá todo el historial.')) return; const h2=await fbGet('habits'); await fbSet('habits',h2.filter(x=>x.id!==h.id)); renderHabits(); });
         card.querySelector('[data-hoy]').addEventListener('click',()=>toggleDay(h.id,0));
         card.querySelectorAll('.hday').forEach(el=>el.addEventListener('click',()=>toggleDay(h.id,parseInt(el.dataset.off))));
         list.appendChild(card);
@@ -549,7 +651,7 @@ async function renderNotes() {
     if(!notes.length){list.innerHTML='<p class="empty">Sin notas aún</p>';return;}
     list.innerHTML=''; [...notes].reverse().forEach(n=>{
         const div=document.createElement('div');div.className='note-card';
-        div.innerHTML=`<div class="note-title-disp">${n.title}</div><div class="note-body-disp">${n.body}</div><div class="note-foot"><span>${n.date}</span><div style="display:flex;gap:6px;align-items:center;"><span style="font-size:10px;color:var(--text3);"><i class="ti ti-pencil" style="font-size:12px;"></i> Tap para editar</span><button type="button" class="btn sm del" data-del="${n.id}"><i class="ti ti-x"></i></button></div></div>`;
+        div.innerHTML=`<div class="note-title-disp">${n.title}</div><div class="note-body-disp">${n.body}</div><div class="note-foot"><span>${n.date}</span><div style="display:flex;gap:6px;align-items:center;"><span style="font-size:10px;color:var(--text3);"><i class="ti ti-pencil" style="font-size:12px;"></i> Tap para editar</span><button type="button" class="btn sm del" data-del="${n.id}"><i class="ti ti-trash"></i> Eliminar</button></div></div>`;
         div.addEventListener('click',e=>{
             if(e.target.closest('[data-del]')) return;
             if(div.classList.contains('editing')) return;
@@ -560,7 +662,7 @@ async function renderNotes() {
             div.querySelector('.save-btn').addEventListener('click',async e=>{ e.stopPropagation(); const nt=div.querySelector('.edt').value.trim(); const nb=div.querySelector('.edb').value.trim(); if(!nt||!nb){alert('Completá título y contenido');return;} const notes2=await fbGet('notes'); const nx=notes2.find(x=>x.id===n.id); if(nx){nx.title=nt;nx.body=nb;await fbSet('notes',notes2);} renderNotes(); });
             div.querySelector('.cancel-btn').addEventListener('click',e=>{e.stopPropagation();renderNotes();});
         });
-        div.querySelector('[data-del]').addEventListener('click',async e=>{ e.stopPropagation(); const notes2=await fbGet('notes'); await fbSet('notes',notes2.filter(x=>x.id!==n.id)); renderNotes(); });
+        div.querySelector('[data-del]').addEventListener('click',async e=>{ e.stopPropagation(); if(!confirm('¿Eliminar esta nota?')) return; const notes2=await fbGet('notes'); await fbSet('notes',notes2.filter(x=>x.id!==n.id)); renderNotes(); });
         list.appendChild(div);
     });
 }
