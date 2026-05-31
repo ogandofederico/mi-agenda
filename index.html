@@ -189,13 +189,57 @@
         .stat-val { font-size:22px; font-weight:600; }
 
         /* NOTES */
-        .note-card { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:10px; cursor:pointer; transition:border-color .2s; }
+        /* CARPETAS NOTAS */
+        .folder-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem; padding-bottom:12px; border-bottom:0.5px solid var(--border); }
+        .folder-chip { padding:7px 12px; border-radius:16px; font-size:var(--fs-xs); cursor:pointer; border:1.5px solid transparent; display:inline-flex; align-items:center; gap:6px; font-weight:500; transition:all .15s; }
+        .folder-chip:hover { transform:translateY(-1px); }
+        .folder-chip.active { border-color:var(--text); font-weight:600; }
+        .folder-chip .folder-count { font-size:10px; opacity:.7; }
+        .folder-mgr { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:1rem; }
+        .folder-mgr-title { font-size:var(--fs-sm); font-weight:600; margin-bottom:10px; display:flex; align-items:center; justify-content:space-between; }
+        .folder-form { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:10px; }
+        .folder-form input { flex:1; min-width:140px; margin-bottom:0; padding:8px 10px; }
+        .color-picker { display:flex; gap:5px; flex-wrap:wrap; }
+        .color-opt { width:26px; height:26px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:all .15s; }
+        .color-opt:hover { transform:scale(1.12); }
+        .color-opt.active { border-color:var(--text); transform:scale(1.12); }
+        .folder-list-mgr { display:flex; flex-direction:column; gap:6px; }
+        .folder-row { display:flex; align-items:center; gap:8px; padding:6px 10px; background:var(--bg); border-radius:var(--r); }
+        .folder-row-dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; }
+        .folder-row-name { flex:1; font-size:var(--fs-sm); }
+
+        /* BUSCADOR */
+        .search-box { position:relative; margin-bottom:1rem; }
+        .search-box input { padding-left:38px; margin-bottom:0; }
+        .search-box .ti-search { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:var(--text2); font-size:18px; }
+        .search-box .clear-search { position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer; color:var(--text2); padding:4px; display:none; }
+        .search-box.has-text .clear-search { display:block; }
+        .search-highlight { background:#fff59d; color:#000; padding:0 2px; border-radius:2px; }
+
+        .note-card { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:10px; cursor:pointer; transition:border-color .2s; border-left:6px solid transparent; }
         .note-card:hover { border-color:var(--info); }
         .note-card.editing { border-color:var(--info); background:var(--bg); }
         .note-title-disp { font-size:14px; font-weight:500; margin-bottom:5px; }
         .note-body-disp { font-size:13px; color:var(--text2); line-height:1.5; margin-bottom:7px; white-space:pre-wrap; }
         .note-foot { font-size:11px; color:var(--text3); display:flex; justify-content:space-between; align-items:center; gap:6px; }
         .empty { color:var(--text2); text-align:center; padding:2rem; font-size:13px; }
+
+        /* RECORDATORIO BANNER */
+        .reminder-banner { background:linear-gradient(135deg, #ffe0b2 0%, #ffccbc 100%); color:#bf360c; padding:14px 16px; border-radius:var(--r); margin-bottom:1rem; display:flex; align-items:center; gap:10px; font-size:var(--fs-sm); border-left:5px solid #f57c00; }
+        @media (prefers-color-scheme:dark) {
+            .reminder-banner { background:linear-gradient(135deg, #4a2c0e 0%, #4a1818 100%); color:#ffcc80; border-left-color:#fb8c00; }
+        }
+        .reminder-banner.hidden { display:none; }
+        .reminder-banner .ti { font-size:24px; flex-shrink:0; }
+        .reminder-text { flex:1; }
+        .reminder-text strong { display:block; font-weight:700; margin-bottom:2px; }
+        .reminder-close { background:transparent; border:none; cursor:pointer; color:inherit; padding:6px; opacity:.7; }
+        .reminder-close:hover { opacity:1; }
+
+        /* NOTIFICACIÓN PERMISO */
+        .notif-prompt { background:var(--bg2); border:0.5px solid var(--border); border-radius:var(--r); padding:12px; margin-bottom:1rem; display:flex; align-items:center; gap:10px; font-size:var(--fs-sm); }
+        .notif-prompt.hidden { display:none; }
+        .notif-prompt-text { flex:1; color:var(--text2); }
 
         /* EDIT MODAL */
         .edit-modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:1000; align-items:center; justify-content:center; }
@@ -244,6 +288,20 @@
             <button class="tab" data-page="notas"><i class="ti ti-notes"></i> Notas</button>
         </div>
         <div id="status"></div>
+        <div class="reminder-banner hidden" id="reminderBanner">
+            <i class="ti ti-bell-ringing"></i>
+            <div class="reminder-text">
+                <strong id="reminderTitle">Tenés tareas pendientes</strong>
+                <span id="reminderBody"></span>
+            </div>
+            <button type="button" class="reminder-close" id="reminderClose"><i class="ti ti-x"></i></button>
+        </div>
+        <div class="notif-prompt hidden" id="notifPrompt">
+            <i class="ti ti-bell" style="font-size:20px;color:var(--info);"></i>
+            <div class="notif-prompt-text">¿Querés que te avise de tareas pendientes y atrasadas?</div>
+            <button type="button" class="btn sm primary" id="enableNotifBtn" style="width:auto;margin-bottom:0;"><i class="ti ti-check"></i> Activar</button>
+            <button type="button" class="btn sm" id="dismissNotifBtn">Ahora no</button>
+        </div>
 
         <!-- TAREAS -->
         <div id="tareas" class="page active">
@@ -325,6 +383,30 @@
         <div id="notas" class="page">
             <div class="panel">
                 <div class="ph"><i class="ti ti-notes"></i> Mis Notas</div>
+
+                <div class="search-box" id="searchBox">
+                    <i class="ti ti-search"></i>
+                    <input type="text" id="searchNotes" placeholder="Buscar en notas..." />
+                    <span class="clear-search" id="clearSearch"><i class="ti ti-x"></i></span>
+                </div>
+
+                <div class="folder-bar" id="folderBar"></div>
+
+                <div class="folder-mgr" id="folderMgr" style="display:none;">
+                    <div class="folder-mgr-title">
+                        <span><i class="ti ti-folder"></i> Carpetas</span>
+                        <button type="button" class="btn sm" id="toggleFolderMgr"><i class="ti ti-x"></i> Cerrar</button>
+                    </div>
+                    <div class="folder-form">
+                        <input type="text" id="newFolderName" placeholder="Nombre de la carpeta..." />
+                        <div class="color-picker" id="folderColorPicker"></div>
+                        <button type="button" class="btn sm primary" id="addFolderBtn" style="width:auto;margin-bottom:0;flex-basis:100%;"><i class="ti ti-plus"></i> Crear carpeta</button>
+                    </div>
+                    <div class="folder-list-mgr" id="folderListMgr"></div>
+                </div>
+
+                <label class="lbl">Carpeta</label>
+                <select id="noteFolder" class="task-input" style="width:100%;padding:11px 12px;border:0.5px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text);font-size:var(--fs-sm);margin-bottom:8px;font-family:inherit;"></select>
                 <label class="lbl">Título</label>
                 <input type="text" id="noteTitle" placeholder="Título de la nota..." />
                 <label class="lbl">Contenido</label>
@@ -411,7 +493,7 @@ onAuthStateChanged(auth, user => {
         document.getElementById('appScreen').style.display = 'block';
         document.getElementById('userName').textContent = user.displayName;
         document.getElementById('userAvatar').src = user.photoURL || '';
-        renderKanban(); renderCalendar(); renderHabits(); renderNotes();
+        renderKanban(); renderCalendar(); renderHabits(); renderFolders(); renderNotes(); registerReminders();
     } else {
         currentUID = null;
         document.getElementById('loginScreen').style.display = 'flex';
@@ -474,7 +556,7 @@ document.getElementById('tabBar').addEventListener('click', e=>{
     btn.classList.add('active'); document.getElementById(page).classList.add('active');
     if(page==='calendario') renderCalendar();
     if(page==='habitos') renderHabits();
-    if(page==='notas') renderNotes();
+    if(page==='notas') { renderFolders(); renderNotes(); }
     if(page==='tareas') renderKanban();
 });
 
@@ -636,6 +718,112 @@ async function setPriority(id, prio) {
 }
 
 
+
+
+// ===== RECORDATORIOS LOCALES =====
+function setupNotifications() {
+    if (!('Notification' in window)) return;
+    const dismissed = localStorage.getItem('notifPromptDismissed');
+    if (Notification.permission === 'default' && !dismissed) {
+        document.getElementById('notifPrompt').classList.remove('hidden');
+    }
+}
+
+document.getElementById('enableNotifBtn')?.addEventListener('click', async () => {
+    if ('Notification' in window) {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted') {
+            new Notification('🎉 Listo', { body: 'Te avisaremos de tareas pendientes', icon: 'https://ogandofederico.github.io/mi-agenda/icon.png' });
+        }
+    }
+    document.getElementById('notifPrompt').classList.add('hidden');
+    localStorage.setItem('notifPromptDismissed', '1');
+});
+
+document.getElementById('dismissNotifBtn')?.addEventListener('click', () => {
+    document.getElementById('notifPrompt').classList.add('hidden');
+    localStorage.setItem('notifPromptDismissed', '1');
+});
+
+document.getElementById('reminderClose')?.addEventListener('click', () => {
+    document.getElementById('reminderBanner').classList.add('hidden');
+    sessionStorage.setItem('reminderDismissed', isoToday());
+});
+
+async function registerReminders() {
+    if (!currentUID) return;
+    setupNotifications();
+    await checkPendingTasks();
+    // Re-chequear cada 30 minutos mientras la app esté abierta
+    setInterval(checkPendingTasks, 30 * 60 * 1000);
+}
+
+async function checkPendingTasks() {
+    if (!currentUID) return;
+    const tasks = await fbGet('tasks');
+    const today = isoToday();
+
+    // Tareas vencidas (anteriores a hoy y no completadas)
+    const overdue = tasks.filter(t => t.status !== 'done' && t.date < today);
+    // Tareas de hoy no completadas
+    const todayPending = tasks.filter(t => t.status !== 'done' && t.date === today);
+
+    const banner = document.getElementById('reminderBanner');
+    const dismissedKey = sessionStorage.getItem('reminderDismissed');
+
+    if ((overdue.length > 0 || todayPending.length > 0) && dismissedKey !== today) {
+        let title = '', body = '';
+        if (overdue.length && todayPending.length) {
+            title = `⚠️ ${overdue.length} atrasada${overdue.length>1?'s':''} y ${todayPending.length} para hoy`;
+            body = 'Tenés tareas pendientes que requieren atención';
+        } else if (overdue.length) {
+            title = `⚠️ ${overdue.length} tarea${overdue.length>1?'s':''} atrasada${overdue.length>1?'s':''}`;
+            body = overdue.length === 1 ? `"${overdue[0].text}"` : 'Tareas de días anteriores sin completar';
+        } else {
+            title = `📋 ${todayPending.length} tarea${todayPending.length>1?'s':''} para hoy`;
+            body = todayPending.length === 1 ? `"${todayPending[0].text}"` : 'Pendientes para resolver hoy';
+        }
+        document.getElementById('reminderTitle').textContent = title;
+        document.getElementById('reminderBody').textContent = body;
+        banner.classList.remove('hidden');
+
+        // Notificación nativa si tenemos permiso
+        if ('Notification' in window && Notification.permission === 'granted') {
+            const lastNotif = sessionStorage.getItem('lastNotif');
+            if (lastNotif !== today) {
+                try {
+                    new Notification(title, { body, tag: 'agenda-reminder' });
+                    sessionStorage.setItem('lastNotif', today);
+                } catch(e) { console.log('Notif error:', e); }
+            }
+        }
+    } else {
+        banner.classList.add('hidden');
+    }
+}
+
+// ===== SWIPE EN CALENDARIO =====
+let calTouchStartX = 0, calTouchStartY = 0, calTouchEndX = 0;
+function setupCalendarSwipe() {
+    const grid = document.getElementById('calGrid');
+    if (!grid || grid.dataset.swipeReady === '1') return;
+    grid.dataset.swipeReady = '1';
+    grid.addEventListener('touchstart', e => {
+        calTouchStartX = e.changedTouches[0].screenX;
+        calTouchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+    grid.addEventListener('touchend', e => {
+        calTouchEndX = e.changedTouches[0].screenX;
+        const dx = calTouchEndX - calTouchStartX;
+        const dy = Math.abs(e.changedTouches[0].screenY - calTouchStartY);
+        // Solo si fue horizontal y suficientemente grande
+        if (Math.abs(dx) > 60 && dy < 80) {
+            if (dx < 0) { calDate.setMonth(calDate.getMonth()+1); renderCalendar(); }
+            else { calDate.setMonth(calDate.getMonth()-1); renderCalendar(); }
+        }
+    });
+}
+
 // ===== MODAL EDICIÓN DE TAREAS =====
 let editingTaskId = null;
 let editMcDate = new Date();
@@ -760,6 +948,7 @@ async function renderCalendar() {
     }
     const rem=(first+dim)%7===0?0:7-(first+dim)%7;
     for(let i=1;i<=rem;i++){const c=document.createElement('div');c.className='cal-cell dim';c.innerHTML=`<div class="cal-num">${i}</div>`;grid.appendChild(c);}
+    setupCalendarSwipe();
 }
 
 function openModal(iso,dayTasks) {
@@ -823,33 +1012,277 @@ function updateStats(habits) {
 }
 
 // ===== NOTAS =====
-document.getElementById('addNoteBtn').addEventListener('click',async()=>{
-    const title=document.getElementById('noteTitle').value.trim(); const body=document.getElementById('noteBody').value.trim();
-    if(!title||!body){alert('Completá el título y el contenido');return;}
-    const notes=await fbGet('notes'); notes.push({id:Date.now(),title,body,date:new Date().toLocaleDateString('es-ES')});
-    await fbSet('notes',notes); document.getElementById('noteTitle').value=''; document.getElementById('noteBody').value=''; renderNotes();
+// ===== CARPETAS DE NOTAS =====
+const FOLDER_COLORS = [
+    { name:'Azul',     bg:'#bbdefb', text:'#0d47a1', dot:'#1976d2' },
+    { name:'Verde',    bg:'#c8e6c9', text:'#1b5e20', dot:'#388e3c' },
+    { name:'Naranja',  bg:'#ffe0b2', text:'#e65100', dot:'#f57c00' },
+    { name:'Rojo',     bg:'#ffcdd2', text:'#b71c1c', dot:'#d32f2f' },
+    { name:'Violeta',  bg:'#e1bee7', text:'#4a148c', dot:'#7b1fa2' },
+    { name:'Cian',     bg:'#b2ebf2', text:'#006064', dot:'#0097a7' },
+    { name:'Rosa',     bg:'#f8bbd0', text:'#880e4f', dot:'#c2185b' },
+    { name:'Gris',     bg:'#cfd8dc', text:'#263238', dot:'#546e7a' }
+];
+
+let currentFolderFilter = 'all';
+let newFolderColorIdx = 0;
+let searchQuery = '';
+
+// Render del selector de color en el manager
+function renderColorPicker() {
+    const picker = document.getElementById('folderColorPicker');
+    picker.innerHTML = FOLDER_COLORS.map((c,i) =>
+        `<div class="color-opt${i===newFolderColorIdx?' active':''}" data-idx="${i}" style="background:${c.dot};" title="${c.name}"></div>`
+    ).join('');
+    picker.querySelectorAll('.color-opt').forEach(opt => opt.addEventListener('click', () => {
+        newFolderColorIdx = parseInt(opt.dataset.idx);
+        renderColorPicker();
+    }));
+}
+
+document.getElementById('toggleFolderMgr').addEventListener('click', () => {
+    document.getElementById('folderMgr').style.display = 'none';
+});
+
+document.getElementById('addFolderBtn').addEventListener('click', async () => {
+    const input = document.getElementById('newFolderName');
+    const name = input.value.trim();
+    if (!name) { alert('Escribí un nombre para la carpeta'); return; }
+    const folders = await fbGet('folders');
+    folders.push({ id: Date.now(), name, colorIdx: newFolderColorIdx });
+    await fbSet('folders', folders);
+    input.value = '';
+    renderFolders();
+});
+
+async function delFolder(id) {
+    if (!confirm('¿Eliminar esta carpeta? Las notas adentro pasarán a "Sin carpeta".')) return;
+    const folders = await fbGet('folders');
+    await fbSet('folders', folders.filter(f => f.id !== id));
+    // Mover notas de esta carpeta a "sin carpeta"
+    const notes = await fbGet('notes');
+    let changed = false;
+    notes.forEach(n => { if (n.folderId === id) { n.folderId = null; changed = true; } });
+    if (changed) await fbSet('notes', notes);
+    if (currentFolderFilter === id) currentFolderFilter = 'all';
+    renderFolders();
+    renderNotes();
+}
+
+async function renderFolders() {
+    if (!currentUID) return;
+    const folders = await fbGet('folders');
+    const notes = await fbGet('notes');
+
+    // Barra de chips de filtro
+    const bar = document.getElementById('folderBar');
+    const allCount = notes.length;
+    const noneCount = notes.filter(n => !n.folderId).length;
+
+    let chipsHTML = `<div class="folder-chip${currentFolderFilter==='all'?' active':''}" data-filter="all" style="background:var(--bg2);color:var(--text);">
+        <i class="ti ti-stack-2"></i> Todas <span class="folder-count">${allCount}</span>
+    </div>`;
+
+    folders.forEach(f => {
+        const c = FOLDER_COLORS[f.colorIdx] || FOLDER_COLORS[0];
+        const count = notes.filter(n => n.folderId === f.id).length;
+        chipsHTML += `<div class="folder-chip${currentFolderFilter===f.id?' active':''}" data-filter="${f.id}" style="background:${c.bg};color:${c.text};">
+            <i class="ti ti-folder"></i> ${f.name} <span class="folder-count">${count}</span>
+        </div>`;
+    });
+
+    if (noneCount > 0) {
+        chipsHTML += `<div class="folder-chip${currentFolderFilter==='none'?' active':''}" data-filter="none" style="background:var(--bg2);color:var(--text2);">
+            <i class="ti ti-folder-off"></i> Sin carpeta <span class="folder-count">${noneCount}</span>
+        </div>`;
+    }
+
+    chipsHTML += `<div class="folder-chip" id="openFolderMgr" style="background:transparent;border:1.5px dashed var(--border2);color:var(--text2);">
+        <i class="ti ti-settings"></i> Gestionar
+    </div>`;
+
+    bar.innerHTML = chipsHTML;
+
+    bar.querySelectorAll('[data-filter]').forEach(chip => chip.addEventListener('click', () => {
+        const v = chip.dataset.filter;
+        currentFolderFilter = (v === 'all' || v === 'none') ? v : parseInt(v);
+        renderFolders();
+        renderNotes();
+    }));
+
+    document.getElementById('openFolderMgr').addEventListener('click', () => {
+        document.getElementById('folderMgr').style.display = 'block';
+        renderColorPicker();
+        renderFolderListMgr();
+    });
+
+    // Selector de carpeta del formulario
+    const select = document.getElementById('noteFolder');
+    const prevVal = select.value;
+    select.innerHTML = '<option value="">Sin carpeta</option>' +
+        folders.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+    if (prevVal) select.value = prevVal;
+}
+
+async function renderFolderListMgr() {
+    const folders = await fbGet('folders');
+    const list = document.getElementById('folderListMgr');
+    if (!folders.length) { list.innerHTML = '<p style="font-size:var(--fs-xs);color:var(--text2);text-align:center;padding:8px;">Sin carpetas todavía</p>'; return; }
+    list.innerHTML = folders.map(f => {
+        const c = FOLDER_COLORS[f.colorIdx] || FOLDER_COLORS[0];
+        return `<div class="folder-row">
+            <div class="folder-row-dot" style="background:${c.dot};"></div>
+            <div class="folder-row-name">${f.name}</div>
+            <button type="button" class="btn sm del" data-delf="${f.id}"><i class="ti ti-trash"></i></button>
+        </div>`;
+    }).join('');
+    list.querySelectorAll('[data-delf]').forEach(b => b.addEventListener('click', () => delFolder(parseInt(b.dataset.delf))));
+}
+
+// ===== BUSCADOR =====
+const searchInput = document.getElementById('searchNotes');
+searchInput.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim().toLowerCase();
+    document.getElementById('searchBox').classList.toggle('has-text', searchQuery.length > 0);
+    renderNotes();
+});
+document.getElementById('clearSearch').addEventListener('click', () => {
+    searchInput.value = '';
+    searchQuery = '';
+    document.getElementById('searchBox').classList.remove('has-text');
+    renderNotes();
+});
+
+function highlightText(text, query) {
+    if (!query) return text;
+    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return text.replace(new RegExp(escaped, 'gi'), m => `<mark class="search-highlight">${m}</mark>`);
+}
+
+// ===== NOTAS =====
+document.getElementById('addNoteBtn').addEventListener('click', async () => {
+    const title = document.getElementById('noteTitle').value.trim();
+    const body = document.getElementById('noteBody').value.trim();
+    const folderVal = document.getElementById('noteFolder').value;
+    if (!title || !body) { alert('Completá el título y el contenido'); return; }
+    const folderId = folderVal ? parseInt(folderVal) : null;
+    const notes = await fbGet('notes');
+    notes.push({ id: Date.now(), title, body, folderId, date: new Date().toLocaleDateString('es-ES') });
+    await fbSet('notes', notes);
+    document.getElementById('noteTitle').value = '';
+    document.getElementById('noteBody').value = '';
+    renderFolders();
+    renderNotes();
 });
 
 async function renderNotes() {
-    if(!currentUID) return;
-    const notes=await fbGet('notes'); const list=document.getElementById('notesList');
-    if(!notes.length){list.innerHTML='<p class="empty">Sin notas aún</p>';return;}
-    list.innerHTML=''; [...notes].reverse().forEach(n=>{
-        const div=document.createElement('div');div.className='note-card';
-        div.innerHTML=`<div class="note-title-disp">${n.title}</div><div class="note-body-disp">${n.body}</div><div class="note-foot"><span>${n.date}</span><div style="display:flex;gap:6px;align-items:center;"><span style="font-size:10px;color:var(--text3);"><i class="ti ti-pencil" style="font-size:12px;"></i> Tap para editar</span><button type="button" class="btn sm del" data-del="${n.id}"><i class="ti ti-trash"></i> Eliminar</button></div></div>`;
-        div.addEventListener('click',e=>{
-            if(e.target.closest('[data-del]')) return;
-            if(div.classList.contains('editing')) return;
+    if (!currentUID) return;
+    const notes = await fbGet('notes');
+    const folders = await fbGet('folders');
+    const list = document.getElementById('notesList');
+
+    // Filtrar por carpeta
+    let filtered = notes;
+    if (currentFolderFilter === 'none') {
+        filtered = notes.filter(n => !n.folderId);
+    } else if (currentFolderFilter !== 'all') {
+        filtered = notes.filter(n => n.folderId === currentFolderFilter);
+    }
+
+    // Filtrar por búsqueda
+    if (searchQuery) {
+        filtered = filtered.filter(n =>
+            (n.title || '').toLowerCase().includes(searchQuery) ||
+            (n.body || '').toLowerCase().includes(searchQuery)
+        );
+    }
+
+    if (!filtered.length) {
+        const msg = searchQuery ? 'No se encontraron notas con esa búsqueda' : 'Sin notas en esta carpeta';
+        list.innerHTML = `<p class="empty">${msg}</p>`;
+        return;
+    }
+
+    list.innerHTML = '';
+    [...filtered].reverse().forEach(n => {
+        const folder = folders.find(f => f.id === n.folderId);
+        const c = folder ? (FOLDER_COLORS[folder.colorIdx] || FOLDER_COLORS[0]) : null;
+        const div = document.createElement('div');
+        div.className = 'note-card';
+        if (c) div.style.borderLeftColor = c.dot;
+
+        const titleHTML = highlightText(escapeHTML(n.title), searchQuery);
+        const bodyHTML = highlightText(escapeHTML(n.body), searchQuery);
+        const folderChip = folder
+            ? `<span style="display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:var(--fs-xs);background:${c.bg};color:${c.text};font-weight:500;"><i class="ti ti-folder" style="font-size:11px;"></i> ${escapeHTML(folder.name)}</span>`
+            : '';
+
+        div.innerHTML = `
+            ${folderChip ? `<div style="margin-bottom:6px;">${folderChip}</div>` : ''}
+            <div class="note-title-disp">${titleHTML}</div>
+            <div class="note-body-disp">${bodyHTML}</div>
+            <div class="note-foot">
+                <span>${n.date}</span>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <span style="font-size:10px;color:var(--text3);"><i class="ti ti-pencil" style="font-size:12px;"></i> Tap para editar</span>
+                    <button type="button" class="btn sm del" data-del="${n.id}"><i class="ti ti-trash"></i> Eliminar</button>
+                </div>
+            </div>`;
+
+        div.addEventListener('click', e => {
+            if (e.target.closest('[data-del]')) return;
+            if (div.classList.contains('editing')) return;
             div.classList.add('editing');
-            div.querySelector('.note-title-disp').outerHTML=`<input type="text" class="edt" value="${n.title.replace(/"/g,'&quot;')}" style="margin-bottom:8px;"/>`;
-            div.querySelector('.note-body-disp').outerHTML=`<textarea class="edb" style="min-height:80px;margin-bottom:8px;">${n.body}</textarea>`;
-            div.querySelector('.note-foot').innerHTML=`<span>${n.date}</span><div style="display:flex;gap:6px;"><button type="button" class="btn sm ok save-btn"><i class="ti ti-check"></i> Guardar</button><button type="button" class="btn sm cancel-btn"><i class="ti ti-x"></i> Cancelar</button></div>`;
-            div.querySelector('.save-btn').addEventListener('click',async e=>{ e.stopPropagation(); const nt=div.querySelector('.edt').value.trim(); const nb=div.querySelector('.edb').value.trim(); if(!nt||!nb){alert('Completá título y contenido');return;} const notes2=await fbGet('notes'); const nx=notes2.find(x=>x.id===n.id); if(nx){nx.title=nt;nx.body=nb;await fbSet('notes',notes2);} renderNotes(); });
-            div.querySelector('.cancel-btn').addEventListener('click',e=>{e.stopPropagation();renderNotes();});
+            const folderOpts = '<option value="">Sin carpeta</option>' + folders.map(f =>
+                `<option value="${f.id}"${f.id === n.folderId ? ' selected' : ''}>${escapeHTML(f.name)}</option>`
+            ).join('');
+            div.innerHTML = `
+                <label class="lbl">Carpeta</label>
+                <select class="edf" style="width:100%;padding:9px 10px;border:0.5px solid var(--border);border-radius:var(--r);background:var(--bg);color:var(--text);font-size:var(--fs-sm);margin-bottom:8px;font-family:inherit;">${folderOpts}</select>
+                <label class="lbl">Título</label>
+                <input type="text" class="edt" value="${escapeAttr(n.title)}" style="margin-bottom:8px;"/>
+                <label class="lbl">Contenido</label>
+                <textarea class="edb" style="min-height:80px;margin-bottom:8px;">${escapeHTML(n.body)}</textarea>
+                <div class="note-foot">
+                    <span>${n.date}</span>
+                    <div style="display:flex;gap:6px;">
+                        <button type="button" class="btn sm ok save-btn"><i class="ti ti-check"></i> Guardar</button>
+                        <button type="button" class="btn sm cancel-btn"><i class="ti ti-x"></i> Cancelar</button>
+                    </div>
+                </div>`;
+            div.querySelector('.save-btn').addEventListener('click', async e => {
+                e.stopPropagation();
+                const nt = div.querySelector('.edt').value.trim();
+                const nb = div.querySelector('.edb').value.trim();
+                const nf = div.querySelector('.edf').value;
+                if (!nt || !nb) { alert('Completá título y contenido'); return; }
+                const notes2 = await fbGet('notes');
+                const nx = notes2.find(x => x.id === n.id);
+                if (nx) { nx.title = nt; nx.body = nb; nx.folderId = nf ? parseInt(nf) : null; await fbSet('notes', notes2); }
+                renderFolders();
+                renderNotes();
+            });
+            div.querySelector('.cancel-btn').addEventListener('click', e => { e.stopPropagation(); renderNotes(); });
         });
-        div.querySelector('[data-del]').addEventListener('click',async e=>{ e.stopPropagation(); if(!confirm('¿Eliminar esta nota?')) return; const notes2=await fbGet('notes'); await fbSet('notes',notes2.filter(x=>x.id!==n.id)); renderNotes(); });
+
+        div.querySelector('[data-del]').addEventListener('click', async e => {
+            e.stopPropagation();
+            if (!confirm('¿Eliminar esta nota?')) return;
+            const notes2 = await fbGet('notes');
+            await fbSet('notes', notes2.filter(x => x.id !== n.id));
+            renderFolders();
+            renderNotes();
+        });
+
         list.appendChild(div);
     });
+}
+
+function escapeHTML(s) {
+    return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+function escapeAttr(s) {
+    return String(s||'').replace(/"/g, '&quot;');
 }
 </script>
 </body>
