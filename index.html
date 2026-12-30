@@ -332,6 +332,7 @@
         <div class="user-info">
             <img class="user-avatar" id="userAvatar" src="" alt="" />
             <span class="user-name" id="userName"></span>
+            <button class="logout-btn" id="dbxBtn" title="Espejo en Dropbox"><i class="ti ti-brand-dropbox"></i> <span id="dbxLbl">Dropbox</span></button>
             <button class="logout-btn" id="logoutBtn"><i class="ti ti-logout"></i> Salir</button>
         </div>
     </div>
@@ -622,6 +623,7 @@ onAuthStateChanged(auth, user => {
         document.getElementById('userName').textContent = user.displayName;
         document.getElementById('userAvatar').src = user.photoURL || '';
         renderMiDia(); renderKanban(); renderCalendar(); renderHabits(); renderFolders(); renderNotes(); registerReminders();
+        dbxSync();
     } else {
         currentUID = null;
         document.getElementById('loginScreen').style.display = 'flex';
@@ -664,7 +666,7 @@ async function fbGet(path) {
     catch(e) { setStatus('Sin conexión — datos locales',false); return JSON.parse(localStorage.getItem(path)||'[]'); }
 }
 async function fbSet(path,data) {
-    try { await set(ref(db,`users/${currentUID}/${path}`),data); localStorage.setItem(path,JSON.stringify(data)); setStatus('Sincronizado ✓'); }
+    try { await set(ref(db,`users/${currentUID}/${path}`),data); localStorage.setItem(path,JSON.stringify(data)); setStatus('Sincronizado ✓'); dbxScheduleMirror(); }
     catch(e) { localStorage.setItem(path,JSON.stringify(data)); setStatus('Guardado local (sin conexión)',false); }
 }
 
@@ -1676,6 +1678,217 @@ function escapeHTML(s) {
 function escapeAttr(s) {
     return String(s||'').replace(/"/g, '&quot;');
 }
+// ===== DROPBOX: espejo y bandeja de entrada =====
+// La app escribe /agenda.json (copia de todo) en su carpeta de Dropbox (Apps/<nombre de la app>)
+// y aplica los cambios que lleguen como archivos .json en /inbox. La clave de la app la carga
+// el dueño desde el botón Dropbox; el token queda solo en este navegador.
+const DBX = {
+    keyLS: 'dbxAppKey', refreshLS: 'dbxRefresh', logLS: 'dbxLog',
+    access: null, accessExp: 0, mirrorTimer: null, syncing: false,
+    redirect: location.origin + location.pathname,
+    COLLS: ['tasks', 'notes', 'folders', 'habits', 'reflections']
+};
+const dbxConnected = () => !!localStorage.getItem(DBX.refreshLS);
+function dbxLabel() {
+    const el = document.getElementById('dbxLbl');
+    if (el) el.textContent = dbxConnected() ? 'Dropbox ✓' : 'Conectar Dropbox';
+}
+function b64url(buf) {
+    return btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function dbxConnect() {
+    let key = localStorage.getItem(DBX.keyLS);
+    if (!key) {
+        key = (prompt('Pegá la "App key" de tu app de Dropbox (está en dropbox.com/developers/apps):') || '').trim();
+        if (!key) return;
+        localStorage.setItem(DBX.keyLS, key);
+    }
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(48)));
+    const challenge = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
+    const state = b64url(crypto.getRandomValues(new Uint8Array(12)));
+    sessionStorage.setItem('dbxVerifier', verifier);
+    sessionStorage.setItem('dbxState', state);
+    const q = new URLSearchParams({ client_id: key, response_type: 'code', code_challenge: challenge,
+        code_challenge_method: 'S256', token_access_type: 'offline', redirect_uri: DBX.redirect, state });
+    location.href = 'https://www.dropbox.com/oauth2/authorize?' + q;
+}
+async function dbxFinishLogin() {
+    const p = new URLSearchParams(location.search);
+    if (!p.get('code') || !p.get('state') || p.get('state') !== sessionStorage.getItem('dbxState')) return;
+    history.replaceState(null, '', DBX.redirect + location.hash);
+    const body = new URLSearchParams({ code: p.get('code'), grant_type: 'authorization_code',
+        code_verifier: sessionStorage.getItem('dbxVerifier') || '', client_id: localStorage.getItem(DBX.keyLS) || '',
+        redirect_uri: DBX.redirect });
+    sessionStorage.removeItem('dbxVerifier'); sessionStorage.removeItem('dbxState');
+    const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body });
+    if (!r.ok) { setStatus('No se pudo conectar Dropbox', false); return; }
+    const j = await r.json();
+    localStorage.setItem(DBX.refreshLS, j.refresh_token);
+    DBX.access = j.access_token; DBX.accessExp = Date.now() + (j.expires_in - 60) * 1000;
+    setStatus('Dropbox conectado ✓'); dbxLabel();
+    if (currentUID) dbxSync();
+}
+async function dbxToken() {
+    if (DBX.access && Date.now() < DBX.accessExp) return DBX.access;
+    const body = new URLSearchParams({ grant_type: 'refresh_token', refresh_token: localStorage.getItem(DBX.refreshLS) || '',
+        client_id: localStorage.getItem(DBX.keyLS) || '' });
+    const r = await fetch('https://api.dropboxapi.com/oauth2/token', { method: 'POST', body });
+    if (!r.ok) {
+        if (r.status === 400 || r.status === 401) { localStorage.removeItem(DBX.refreshLS); dbxLabel(); }
+        throw new Error('token ' + r.status);
+    }
+    const j = await r.json();
+    DBX.access = j.access_token; DBX.accessExp = Date.now() + (j.expires_in - 60) * 1000;
+    return DBX.access;
+}
+function dbxArg(o) { return JSON.stringify(o).replace(/[\u007f-\uffff]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0')); }
+async function dbxApi(url, args, isContent, bodyData) {
+    const h = { Authorization: 'Bearer ' + await dbxToken() };
+    let body;
+    if (isContent) { h['Dropbox-API-Arg'] = dbxArg(args); h['Content-Type'] = 'application/octet-stream'; body = bodyData; }
+    else { h['Content-Type'] = 'application/json'; body = JSON.stringify(args); }
+    const r = await fetch(url, { method: 'POST', headers: h, body });
+    if (r.status === 409) { const e = new Error('409'); e.detail = await r.text(); throw e; }
+    if (!r.ok) throw new Error('dropbox ' + r.status);
+    return r;
+}
+const dbxUpload = (path, text) => dbxApi('https://content.dropboxapi.com/2/files/upload',
+    { path, mode: 'overwrite', mute: true }, true, new TextEncoder().encode(text));
+async function dbxListInbox() {
+    try {
+        let r = await (await dbxApi('https://api.dropboxapi.com/2/files/list_folder', { path: '/inbox' })).json();
+        let out = r.entries;
+        while (r.has_more) { r = await (await dbxApi('https://api.dropboxapi.com/2/files/list_folder/continue', { cursor: r.cursor })).json(); out = out.concat(r.entries); }
+        return out.filter(e => e['.tag'] === 'file' && e.name.toLowerCase().endsWith('.json'));
+    } catch (e) { if (e.message === '409') return []; throw e; }
+}
+function dbxLog(entry) {
+    const log = JSON.parse(localStorage.getItem(DBX.logLS) || '[]');
+    log.unshift({ at: new Date().toISOString(), ...entry });
+    localStorage.setItem(DBX.logLS, JSON.stringify(log.slice(0, 60)));
+}
+
+// Aplica operaciones sobre copias de las listas. No pisa: en update/delete cada campo
+// solo cambia si el valor actual sigue igual al que vio quien escribió la operación (base).
+const DBX_EDITABLE = {
+    tasks: { add: ['text','date','status','priority','recurrence'], upd: ['text','date','status','priority','recurrence'], del: true },
+    notes: { add: ['title','body','folderId'], upd: ['title','body','folderId'], del: false }
+};
+const DBX_ENUM = { status: ['todo','inProgress','done'], priority: ['none','low','mid','high'], recurrence: ['none','daily','weekly','monthly'] };
+function dbxClean(k, v) {
+    if (k === 'date') return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined;
+    if (DBX_ENUM[k]) return DBX_ENUM[k].includes(v) ? v : undefined;
+    if (k === 'folderId') return v === null || Number.isFinite(v) ? v : undefined;
+    if (typeof v !== 'string') return undefined;
+    return v.replace(/[<>]/g, '').slice(0, k === 'body' ? 20000 : 500);
+}
+function dbxApplyOps(data, ops, now) {
+    const results = [], touched = new Set(), doneRecur = [];
+    let n = 0;
+    for (const op of ops) {
+        const res = { opId: op && op.opId, action: op && op.action, collection: op && op.collection };
+        const spec = op && DBX_EDITABLE[op.collection];
+        const list = spec && data[op.collection];
+        if (!spec || !list || !op.opId) { results.push({ ...res, result: 'rechazada', why: 'operación no válida' }); continue; }
+        if (op.action === 'add') {
+            if (list.some(x => x.opId === op.opId)) { results.push({ ...res, result: 'ya aplicada' }); continue; }
+            const item = { id: now + (n++) };
+            for (const k of spec.add) if (op.fields && k in op.fields) { const v = dbxClean(k, op.fields[k]); if (v !== undefined) item[k] = v; }
+            if (op.collection === 'tasks') {
+                if (!item.text || !item.date) { results.push({ ...res, result: 'rechazada', why: 'falta texto o fecha' }); continue; }
+                item.status = item.status || 'todo'; item.priority = item.priority || 'none'; item.recurrence = item.recurrence || 'none';
+            } else {
+                if (!item.title) { results.push({ ...res, result: 'rechazada', why: 'falta título' }); continue; }
+                item.body = item.body || ''; if (!('folderId' in item)) item.folderId = null;
+                item.date = new Date(now).toLocaleDateString('es-ES');
+            }
+            item.src = 'claude'; item.opId = op.opId;
+            list.push(item); touched.add(op.collection);
+            results.push({ ...res, result: 'aplicada', id: item.id });
+            continue;
+        }
+        const idx = list.findIndex(x => x.id === op.id);
+        if (idx < 0) { results.push({ ...res, id: op.id, result: 'rechazada', why: 'no existe' }); continue; }
+        const cur = list[idx], base = op.base || {};
+        if (op.action === 'delete') {
+            const keys = Object.keys(base);
+            if (!spec.del) { results.push({ ...res, id: op.id, result: 'rechazada', why: 'no se borra desde afuera' }); continue; }
+            if (!keys.length || keys.some(k => JSON.stringify(cur[k]) !== JSON.stringify(base[k]))) {
+                results.push({ ...res, id: op.id, result: 'conflicto', why: 'cambió desde que se leyó' }); continue;
+            }
+            list.splice(idx, 1); touched.add(op.collection);
+            results.push({ ...res, id: op.id, result: 'aplicada' }); continue;
+        }
+        if (op.action === 'update') {
+            const applied = [], skipped = [];
+            for (const k of Object.keys(op.fields || {})) {
+                if (!spec.upd.includes(k)) { skipped.push(k + ' (no editable)'); continue; }
+                if (!(k in base)) { skipped.push(k + ' (sin base)'); continue; }
+                if (JSON.stringify(cur[k]) === JSON.stringify(op.fields[k])) { applied.push(k); continue; }
+                if (JSON.stringify(cur[k]) !== JSON.stringify(base[k])) { skipped.push(k + ' (lo cambiaste vos)'); continue; }
+                const v = dbxClean(k, op.fields[k]);
+                if (v === undefined) { skipped.push(k + ' (valor no válido)'); continue; }
+                if (k === 'status' && v === 'done' && cur.status !== 'done' && cur.recurrence && cur.recurrence !== 'none') doneRecur.push(cur);
+                cur[k] = v; applied.push(k); touched.add(op.collection);
+            }
+            results.push({ ...res, id: op.id, result: skipped.length ? (applied.length ? 'parcial' : 'conflicto') : 'aplicada', applied, skipped });
+            continue;
+        }
+        results.push({ ...res, result: 'rechazada', why: 'acción desconocida' });
+    }
+    return { results, touched, doneRecur };
+}
+
+async function dbxWriteMirror() {
+    const snap = { schema: 1, generatedAt: new Date().toISOString(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone };
+    for (const c of DBX.COLLS) snap[c] = await fbGet(c);
+    snap.syncLog = JSON.parse(localStorage.getItem(DBX.logLS) || '[]');
+    await dbxUpload('/agenda.json', JSON.stringify(snap, null, 1));
+}
+async function dbxProcessInbox() {
+    const files = await dbxListInbox();
+    if (!files.length) return false;
+    const ops = [], done = [];
+    for (const f of files) {
+        try {
+            const txt = await (await dbxApi('https://content.dropboxapi.com/2/files/download', { path: f.id }, true)).text();
+            const j = JSON.parse(txt);
+            (Array.isArray(j.ops) ? j.ops : [j]).forEach(o => ops.push(o));
+        } catch (e) { dbxLog({ file: f.name, result: 'rechazada', why: 'archivo ilegible' }); }
+        done.push(f);
+    }
+    const data = {};
+    for (const c of Object.keys(DBX_EDITABLE)) data[c] = await fbGet(c);
+    const { results, touched, doneRecur } = dbxApplyOps(data, ops, Date.now());
+    for (const c of touched) await fbSet(c, data[c]);
+    for (const t of doneRecur) await maybeCreateRecurrence(t);
+    results.forEach(r => dbxLog(r));
+    for (const f of done) { try { await dbxApi('https://api.dropboxapi.com/2/files/delete_v2', { path: f.id }); } catch (e) {} }
+    if (touched.size) { renderMiDia(); renderKanban(); renderCalendar(); renderNotes(); }
+    return true;
+}
+async function dbxSync() {
+    if (!currentUID || !dbxConnected() || DBX.syncing || !navigator.onLine) return;
+    DBX.syncing = true;
+    try { await dbxProcessInbox(); await dbxWriteMirror(); }
+    catch (e) { console.log('dropbox sync:', e.message, e.detail || ''); }
+    finally { DBX.syncing = false; }
+}
+function dbxScheduleMirror() {
+    if (!dbxConnected()) return;
+    clearTimeout(DBX.mirrorTimer);
+    DBX.mirrorTimer = setTimeout(() => { if (!DBX.syncing) dbxWriteMirror().catch(e => console.log('dropbox mirror:', e.message)); }, 3000);
+}
+document.getElementById('dbxBtn').addEventListener('click', async () => {
+    if (!dbxConnected()) return dbxConnect();
+    if (!confirm('Dropbox está conectado en este navegador. ¿Querés desconectarlo?')) { dbxSync(); setStatus('Sincronizando con Dropbox…'); return; }
+    try { await dbxApi('https://api.dropboxapi.com/2/auth/token/revoke', null); } catch (e) {}
+    localStorage.removeItem(DBX.refreshLS); DBX.access = null; dbxLabel(); setStatus('Dropbox desconectado');
+});
+dbxLabel();
+dbxFinishLogin().catch(e => console.log('dropbox login:', e.message));
+window.addEventListener('focus', () => dbxSync());
+setInterval(() => dbxSync(), 120000);
 </script>
 </body>
 </html>
