@@ -188,6 +188,38 @@
         .stat-lbl { font-size:11px; color:var(--text2); margin-bottom:4px; }
         .stat-val { font-size:22px; font-weight:600; }
 
+        /* CUADERNO */
+        .cua-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+        .cua-day { font-size:var(--fs-lg); font-weight:600; flex:1; min-width:180px; }
+        .cua-day::first-letter { text-transform:uppercase; }
+        .cua-date { padding:8px; border:0.5px solid var(--border2); border-radius:var(--r); background:var(--bg); color:var(--text); font-family:inherit; font-size:var(--fs-sm); }
+        #cuaInput, .cua-edit { font-size:16px; line-height:1.45; }
+        .cua-views { display:flex; gap:6px; flex-wrap:wrap; margin:14px 0 10px; }
+        .cua-view { padding:9px 13px; border-radius:18px; border:1px solid var(--border); background:var(--bg2); color:var(--text2); font-family:inherit; font-size:var(--fs-sm); cursor:pointer; }
+        .cua-view.active { border-color:var(--text); color:var(--text); font-weight:600; }
+        .cua-dayhdr { font-size:var(--fs-sm); font-weight:600; color:var(--text2); margin:16px 0 2px; }
+        .cua-row { padding:12px 0; border-bottom:0.5px solid var(--border); }
+        .cua-main { display:flex; gap:10px; align-items:flex-start; }
+        .cua-time { font-size:var(--fs-xs); color:var(--text2); min-width:36px; padding-top:3px; font-variant-numeric:tabular-nums; }
+        .cua-text { flex:1; min-width:0; background:none; border:none; padding:0; text-align:left; font:inherit; color:inherit; line-height:1.45; white-space:pre-wrap; overflow-wrap:anywhere; cursor:pointer; }
+        .cua-row.pasado .cua-text { color:var(--text2); text-decoration:line-through; }
+        .cua-marks { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+        .cua-mark { padding:7px 10px; border-radius:14px; border:1px solid var(--border); background:transparent; color:var(--text2); font-family:inherit; font-size:var(--fs-xs); cursor:pointer; display:inline-flex; align-items:center; gap:4px; }
+        .cua-mark.on { font-weight:600; color:var(--text); border-color:currentColor; }
+        .cua-mark.on.lote { background:var(--prio-low-bg); }
+        .cua-mark.on.empresa { background:var(--prio-mid-bg); }
+        .cua-mark.on.idea { background:var(--col-todo-bg); }
+        .cua-mark.on.tarea { background:var(--col-prog-bg); }
+        .cua-form { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+        .cua-empty { padding:22px 0; color:var(--text2); font-size:var(--fs-sm); }
+        .cua-pend { font-size:var(--fs-xs); color:var(--text2); margin-top:4px; min-height:16px; }
+        .cua-load { margin-top:18px; font-size:var(--fs-sm); }
+        .cua-load summary { cursor:pointer; color:var(--text2); padding:6px 0; }
+        .cua-load p { color:var(--text2); margin:6px 0 8px; line-height:1.5; }
+        #cuaFab { position:fixed; right:18px; bottom:18px; z-index:900; width:56px; height:56px; border-radius:50%; border:none; background:var(--text); color:var(--bg); font-size:26px; cursor:pointer; box-shadow:0 3px 12px rgba(0,0,0,.3); display:flex; align-items:center; justify-content:center; }
+        #cuaFab.off { display:none; }
+        .cua-view:focus-visible, .cua-mark:focus-visible, .cua-text:focus-visible, #cuaFab:focus-visible { outline:2px solid var(--info); outline-offset:2px; }
+
         /* NOTES */
         /* CARPETAS NOTAS */
         .folder-bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:1rem; padding-bottom:12px; border-bottom:0.5px solid var(--border); }
@@ -340,12 +372,14 @@
     <div class="app">
         <div class="tabs" id="tabBar">
             <button class="tab active" data-page="miDia"><i class="ti ti-sun"></i> Mi día</button>
+            <button class="tab" data-page="cuaderno"><i class="ti ti-notebook"></i> Cuaderno</button>
             <button class="tab" data-page="tareas"><i class="ti ti-list-check"></i> Mis Tareas</button>
             <button class="tab" data-page="calendario"><i class="ti ti-calendar"></i> Calendario</button>
             <button class="tab" data-page="habitos"><i class="ti ti-target"></i> Hábitos</button>
             <button class="tab" data-page="notas"><i class="ti ti-notes"></i> Notas</button>
         </div>
         <div id="status"></div>
+        <button type="button" id="cuaFab" aria-label="Anotar en el cuaderno" title="Anotar en el cuaderno">+</button>
 
         <!-- MI DÍA -->
         <div id="miDia" class="page active">
@@ -482,6 +516,31 @@
                     <div class="stat"><div class="stat-lbl">Racha actual</div><div class="stat-val" id="streakVal">0</div></div>
                     <div class="stat"><div class="stat-lbl">Total completados</div><div class="stat-val" id="totalVal">0</div></div>
                 </div>
+            </div>
+        </div>
+
+        <!-- CUADERNO -->
+        <div id="cuaderno" class="page">
+            <div class="panel">
+                <div class="cua-nav">
+                    <div class="cua-day" id="cuaDay"></div>
+                    <button type="button" class="btn sm" id="cuaPrev" aria-label="Día anterior"><i class="ti ti-chevron-left"></i></button>
+                    <button type="button" class="btn sm" id="cuaToday">Hoy</button>
+                    <button type="button" class="btn sm" id="cuaNext" aria-label="Día siguiente"><i class="ti ti-chevron-right"></i></button>
+                    <input type="date" class="cua-date" id="cuaDate" aria-label="Ir a una fecha" />
+                </div>
+                <textarea id="cuaInput" rows="2" placeholder="Anotá lo que sea y Enter..." aria-label="Nuevo renglón"></textarea>
+                <button type="button" class="btn primary" id="cuaAdd"><i class="ti ti-plus"></i> Anotar</button>
+                <div class="cua-pend" id="cuaPend" role="status"></div>
+                <div class="cua-views" id="cuaViews"></div>
+                <input type="text" id="cuaSearch" placeholder="Buscar en todo el cuaderno..." aria-label="Buscar en el cuaderno" />
+                <div id="cuaList"></div>
+                <details class="cua-load" id="cuaLoad">
+                    <summary>Cargar varios renglones juntos (hojas digitalizadas)</summary>
+                    <p>Un renglón por línea. Una línea con solo la fecha (15/12/2026) cambia de hoja. Podés empezar con [lote], [empresa] o [idea] para que ya entre marcado.</p>
+                    <textarea id="cuaBulk" rows="6" aria-label="Renglones para cargar"></textarea>
+                    <button type="button" class="btn" id="cuaBulkBtn"><i class="ti ti-upload"></i> Cargar</button>
+                </details>
             </div>
         </div>
 
@@ -623,6 +682,7 @@ onAuthStateChanged(auth, user => {
         document.getElementById('userName').textContent = user.displayName;
         document.getElementById('userAvatar').src = user.photoURL || '';
         renderMiDia(); renderKanban(); renderCalendar(); renderHabits(); renderFolders(); renderNotes(); registerReminders();
+        cuaStart();
         dbxSync();
     } else {
         currentUID = null;
@@ -687,6 +747,8 @@ document.getElementById('tabBar').addEventListener('click', e=>{
     if(page==='calendario') renderCalendar();
     if(page==='habitos') renderHabits();
     if(page==='notas') { renderFolders(); renderNotes(); }
+    if(page==='cuaderno') { renderCuaderno(); cuaPull(); }
+    document.getElementById('cuaFab').classList.toggle('off', page==='cuaderno');
     if(page==='tareas') renderKanban();
     if(page==='miDia') renderMiDia();
 });
@@ -1678,6 +1740,223 @@ function escapeHTML(s) {
 function escapeAttr(s) {
     return String(s||'').replace(/"/g, '&quot;');
 }
+// ===== CUADERNO =====
+// Un renglón = un registro en users/<uid>/cuaderno/<id>. Se guarda primero en este
+// navegador y queda en cola hasta que Firebase confirma, así no se pierde sin señal.
+const CUA_MARKS = { lote:['Lote','ti-map-pin'], empresa:['Empresa','ti-building'], idea:['Idea','ti-bulb'] };
+const CUA_VIEWS = { dia:'Hoja del día', lote:'Lotes', empresa:'Pasar a la empresa', idea:'Ideas' };
+const cuaState = { day: null, view: 'dia', q: '', editId: null, taskForId: null, taskIds: {}, inflight: {} };
+const cuaKey = k => `cua_${k}_${currentUID}`;
+const cuaRead = k => { try { return JSON.parse(localStorage.getItem(cuaKey(k)) || '{}'); } catch (e) { return {}; } };
+const cuaStore = (k, v) => localStorage.setItem(cuaKey(k), JSON.stringify(v));
+function cuaIso(d) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function cuaValidDay(y, m, d) { const x = new Date(y, m-1, d); return x.getFullYear() === y && x.getMonth() === m-1 && x.getDate() === d ? cuaIso(x) : null; }
+const cuaLong = iso => new Date(iso+'T00:00:00').toLocaleDateString('es-AR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+let cuaSeq = 0;
+const cuaNewId = () => 'c' + Date.now().toString(36) + (cuaSeq++).toString(36).padStart(3,'0') + Math.random().toString(36).slice(2,6);
+
+// changes: { id: renglón, o null para borrar }
+function cuaSave(changes) {
+    const items = cuaRead('items'), pend = cuaRead('pend');
+    for (const [id, v] of Object.entries(changes)) { if (v) items[id] = v; else delete items[id]; pend[id] = v; }
+    try { cuaStore('pend', pend); cuaStore('items', items); }
+    catch (e) { alert('No se pudo guardar en este navegador (sin espacio). Copiá el texto antes de cerrar.'); return false; }
+    cuaFlush();
+    return true;
+}
+function cuaFlush() {
+    if (!currentUID) return;
+    const uid = currentUID, pend = cuaRead('pend');
+    for (const [id, v] of Object.entries(pend)) {
+        const sent = JSON.stringify(v), fk = uid + id;
+        if (cuaState.inflight[fk] === sent) continue;
+        cuaState.inflight[fk] = sent;
+        set(ref(db, `users/${uid}/cuaderno/${id}`), v).then(() => {
+            if (cuaState.inflight[fk] === sent) delete cuaState.inflight[fk];
+            if (currentUID !== uid) return;
+            const p = cuaRead('pend');
+            if (id in p && JSON.stringify(p[id]) === sent) { delete p[id]; cuaStore('pend', p); }
+            cuaPendLabel(); dbxScheduleMirror();
+        }).catch(e => {
+            if (cuaState.inflight[fk] === sent) delete cuaState.inflight[fk];
+            console.log('cuaderno:', e.message);
+        });
+    }
+    cuaPendLabel();
+}
+async function cuaPull() {
+    if (!currentUID) return;
+    const uid = currentUID;
+    try {
+        const snap = await get(ref(db, `users/${uid}/cuaderno`));
+        if (currentUID !== uid) return;
+        const items = snap.val() || {};
+        for (const [id, v] of Object.entries(cuaRead('pend'))) { if (v) items[id] = v; else delete items[id]; }
+        cuaStore('items', items);
+    } catch (e) { /* sin conexión: seguimos con lo guardado acá */ }
+    cuaFlush();
+    if (!cuaState.editId && !cuaState.taskForId) renderCuaderno();
+}
+function cuaPendLabel() {
+    const n = Object.keys(cuaRead('pend')).length;
+    document.getElementById('cuaPend').textContent = n ? `${n} ${n===1?'cambio guardado':'cambios guardados'} en este dispositivo, falta sincronizar` : '';
+}
+function cuaMake(text, day, mark, withTime) {
+    const e = { id: cuaNewId(), text, day, at: Date.now() };
+    if (withTime) e.time = new Date().toTimeString().slice(0,5);
+    if (mark) e.mark = mark;
+    return e;
+}
+function cuaAdd() {
+    const inp = document.getElementById('cuaInput'), text = inp.value.trim();
+    if (!text || !currentUID) return;
+    const e = cuaMake(text, cuaState.day, CUA_MARKS[cuaState.view] ? cuaState.view : null, cuaState.day === cuaIso(new Date()));
+    if (!cuaSave({ [e.id]: e })) return;
+    inp.value = ''; localStorage.removeItem(cuaKey('draft'));
+    if (cuaState.q) { cuaState.q = ''; document.getElementById('cuaSearch').value = ''; }
+    renderCuaderno(); inp.focus();
+}
+function cuaParseBulk(txt) {
+    let day = cuaState.day; const out = [], bad = [];
+    for (const raw of txt.split('\n')) {
+        const l = raw.trim(); if (!l) continue;
+        const a = l.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/), b = l.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (a || b) {
+            const iso = a ? cuaValidDay(+a[3], +a[2], +a[1]) : cuaValidDay(+b[1], +b[2], +b[3]);
+            if (iso) day = iso; else bad.push(l);
+            continue;
+        }
+        const m = l.match(/^\[(lote|empresa|idea)\]\s*(.+)$/i);
+        out.push(cuaMake(m ? m[2] : l, day, m ? m[1].toLowerCase() : null, false));
+    }
+    return { out, bad };
+}
+function cuaRow(e, showDay) {
+    const id = escapeHTML(e.id), hl = highlightText(escapeHTML(e.text), cuaState.q);
+    if (cuaState.editId === e.id) return `<div class="cua-row" data-id="${id}">
+        <textarea class="cua-edit" rows="3" aria-label="Editar renglón">${escapeHTML(e.text)}</textarea>
+        <div class="cua-form"><button type="button" class="btn sm ok" data-act="save"><i class="ti ti-check"></i> Guardar</button>
+        <button type="button" class="btn sm" data-act="cancel">Cancelar</button>
+        <button type="button" class="btn sm del" data-act="del"><i class="ti ti-trash"></i> Eliminar</button></div></div>`;
+    const marks = Object.entries(CUA_MARKS).map(([k,[lbl,ic]]) =>
+        `<button type="button" class="cua-mark ${k}${e.mark===k?' on':''}" data-act="mark" data-mark="${k}" aria-pressed="${e.mark===k}"><i class="ti ${ic}"></i> ${lbl}</button>`).join('');
+    const task = e.taskDate
+        ? `<span class="cua-mark tarea on" style="cursor:default;"><i class="ti ti-check"></i> Tarea ${isoToDisp(e.taskDate).slice(0,5)}</span>`
+        : `<button type="button" class="cua-mark" data-act="task"><i class="ti ti-calendar-plus"></i> Tarea</button>`;
+    const passed = e.mark === 'empresa' ? `<button type="button" class="btn sm ${e.passed?'':'ok'}" data-act="pass">${e.passed?'Volver a pendiente':'<i class="ti ti-check"></i> Ya lo pasé'}</button>` : '';
+    const form = cuaState.taskForId === e.id ? `<div class="cua-form"><label>¿Para cuándo? <input type="date" class="cua-date" data-taskdate value="${cuaIso(new Date())}" /></label>
+        <button type="button" class="btn sm ok" data-act="mktask">Crear tarea</button><button type="button" class="btn sm" data-act="cancel">Cancelar</button></div>` : '';
+    return `<div class="cua-row${e.mark==='empresa'&&e.passed?' pasado':''}" data-id="${id}">
+        <div class="cua-main">${e.time?`<span class="cua-time">${escapeHTML(e.time)}</span>`:''}<button type="button" class="cua-text" data-act="edit" title="Tocá para editar">${hl}</button></div>
+        <div class="cua-marks">${marks}${task}${passed}</div>${form}</div>`;
+}
+function renderCuaderno() {
+    if (!currentUID) return;
+    if (!cuaState.day) cuaState.day = cuaIso(new Date());
+    const all = Object.values(cuaRead('items')).filter(e => e && e.id && e.day);
+    const asc = (a,b) => (a.at-b.at) || (a.id < b.id ? -1 : 1);
+    document.getElementById('cuaDay').textContent = (cuaState.day === cuaIso(new Date()) ? 'Hoy, ' : '') + cuaLong(cuaState.day);
+    document.getElementById('cuaDate').value = cuaState.day;
+    const count = { lote: all.filter(e=>e.mark==='lote').length, empresa: all.filter(e=>e.mark==='empresa'&&!e.passed).length, idea: all.filter(e=>e.mark==='idea').length };
+    document.getElementById('cuaViews').innerHTML = Object.entries(CUA_VIEWS).map(([k,l]) =>
+        `<button type="button" class="cua-view${!cuaState.q&&cuaState.view===k?' active':''}" data-view="${k}">${l}${count[k]?` (${count[k]})`:''}</button>`).join('');
+    const q = cuaState.q.toLowerCase(), list = document.getElementById('cuaList');
+    let html = '';
+    if (!q && cuaState.view === 'dia') {
+        html = all.filter(e => e.day === cuaState.day).sort(asc).map(e => cuaRow(e)).join('') || '<div class="cua-empty">Hoja en blanco. Escribí arriba lo primero que tengas en la cabeza.</div>';
+    } else {
+        const sel = all.filter(e => q ? String(e.text).toLowerCase().includes(q) : e.mark === cuaState.view);
+        const grouped = arr => {
+            const days = [...new Set(arr.map(e => e.day))].sort().reverse();
+            return days.map(d => `<div class="cua-dayhdr">${cuaLong(d)}</div>` + arr.filter(e => e.day === d).sort(asc).map(e => cuaRow(e)).join('')).join('');
+        };
+        if (!q && cuaState.view === 'empresa') {
+            const pend = sel.filter(e => !e.passed), done = sel.filter(e => e.passed);
+            html = (grouped(pend) || '<div class="cua-empty">No te queda nada por pasar.</div>') +
+                (done.length ? `<details class="cua-load"><summary>Ya pasados (${done.length})</summary>${grouped(done)}</details>` : '');
+        } else html = grouped(sel) || `<div class="cua-empty">${q ? 'No encontré nada con esas palabras.' : 'Todavía no marcaste ningún renglón así.'}</div>`;
+    }
+    list.innerHTML = html;
+    cuaPendLabel();
+}
+async function cuaMakeTask(e, date) {
+    const late = ms => new Promise((_, rej) => setTimeout(() => rej(new Error('sin conexión')), ms));
+    const path = ref(db, `users/${currentUID}/tasks`);
+    // Lee la lista real antes de escribirla: con la copia local se podrían pisar tareas.
+    const v = (await Promise.race([get(path), late(8000)])).val();
+    const tasks = !v ? [] : Array.isArray(v) ? v.filter(Boolean) : Object.values(v);
+    const tid = cuaState.taskIds[e.id] || (cuaState.taskIds[e.id] = Date.now());
+    if (!tasks.some(t => t.id === tid)) {
+        tasks.push({ id: tid, text: e.text, date, status: 'todo', priority: 'none', recurrence: 'none' });
+        await Promise.race([set(path, tasks), late(8000)]);
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+    dbxScheduleMirror(); renderMiDia(); renderKanban(); renderCalendar();
+}
+document.getElementById('cuaList').addEventListener('click', async ev => {
+    const b = ev.target.closest('[data-act]'); if (!b) return;
+    const row = b.closest('.cua-row'), id = row.dataset.id, e = cuaRead('items')[id]; if (!e) { renderCuaderno(); return; }
+    const act = b.dataset.act;
+    if (act === 'edit') { cuaState.editId = id; cuaState.taskForId = null; }
+    if (act === 'cancel') { cuaState.editId = cuaState.taskForId = null; }
+    if (act === 'task') { cuaState.taskForId = id; cuaState.editId = null; }
+    if (act === 'save') {
+        const t = row.querySelector('.cua-edit').value.trim(); if (!t) { alert('El renglón quedó vacío. Si no lo querés, usá Eliminar.'); return; }
+        e.text = t; if (!cuaSave({ [id]: e })) return; cuaState.editId = null;
+    }
+    if (act === 'del') { if (!confirm('¿Eliminar este renglón?')) return; cuaSave({ [id]: null }); cuaState.editId = null; }
+    if (act === 'mark') { if (e.mark === b.dataset.mark) delete e.mark; else e.mark = b.dataset.mark; delete e.passed; cuaSave({ [id]: e }); }
+    if (act === 'pass') { if (e.passed) delete e.passed; else e.passed = true; cuaSave({ [id]: e }); }
+    if (act === 'mktask') {
+        const date = row.querySelector('[data-taskdate]').value; if (!date) { alert('Elegí una fecha'); return; }
+        b.disabled = true;
+        try { await cuaMakeTask(e, date); }
+        catch (err) { b.disabled = false; alert('No pude crear la tarea: hace falta conexión. El renglón sigue guardado, probá de nuevo más tarde.'); return; }
+        const cur = cuaRead('items')[id]; if (cur) { cur.taskDate = date; cuaSave({ [id]: cur }); }
+        cuaState.taskForId = null;
+    }
+    renderCuaderno();
+    if (act === 'edit') { const t = document.querySelector('.cua-edit'); t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+});
+function cuaGo(iso) { cuaState.day = iso; cuaState.view = 'dia'; cuaState.q = ''; cuaState.editId = cuaState.taskForId = null; document.getElementById('cuaSearch').value = ''; renderCuaderno(); }
+function cuaShift(n) { const d = new Date(cuaState.day+'T00:00:00'); d.setDate(d.getDate()+n); cuaGo(cuaIso(d)); }
+document.getElementById('cuaPrev').addEventListener('click', () => cuaShift(-1));
+document.getElementById('cuaNext').addEventListener('click', () => cuaShift(1));
+document.getElementById('cuaToday').addEventListener('click', () => cuaGo(cuaIso(new Date())));
+document.getElementById('cuaDate').addEventListener('change', e => { if (e.target.value) cuaGo(e.target.value); });
+document.getElementById('cuaAdd').addEventListener('click', cuaAdd);
+document.getElementById('cuaInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); cuaAdd(); } });
+document.getElementById('cuaInput').addEventListener('input', e => { if (currentUID) localStorage.setItem(cuaKey('draft'), JSON.stringify(e.target.value)); });
+document.getElementById('cuaViews').addEventListener('click', e => {
+    const b = e.target.closest('[data-view]'); if (!b) return;
+    cuaState.view = b.dataset.view; cuaState.q = ''; cuaState.editId = cuaState.taskForId = null; document.getElementById('cuaSearch').value = ''; renderCuaderno();
+});
+document.getElementById('cuaSearch').addEventListener('input', e => { cuaState.q = e.target.value.trim(); cuaState.editId = cuaState.taskForId = null; renderCuaderno(); });
+document.getElementById('cuaBulkBtn').addEventListener('click', () => {
+    const box = document.getElementById('cuaBulk'), { out, bad } = cuaParseBulk(box.value);
+    if (bad.length) { alert('Hay fechas que no existen: ' + bad.join(', ') + '. Corregilas y volvé a cargar.'); return; }
+    if (!out.length) return;
+    const days = new Set(out.map(e => e.day)).size;
+    if (!confirm(`¿Cargar ${out.length} renglones en ${days} ${days===1?'hoja':'hojas'}?`)) return;
+    if (!cuaSave(Object.fromEntries(out.map(e => [e.id, e])))) return;
+    box.value = ''; cuaGo(out[out.length-1].day);
+});
+function cuaOpen() {
+    document.querySelector('.tab[data-page="cuaderno"]').click();
+    cuaGo(cuaIso(new Date()));
+    document.getElementById('cuaInput').focus();
+}
+document.getElementById('cuaFab').addEventListener('click', cuaOpen);
+function cuaStart() {
+    Object.assign(cuaState, { day: cuaIso(new Date()), view: 'dia', q: '', editId: null, taskForId: null });
+    document.getElementById('cuaSearch').value = '';
+    const d = cuaRead('draft'); document.getElementById('cuaInput').value = typeof d === 'string' ? d : '';
+    renderCuaderno(); cuaPull();
+    if (location.hash === '#cuaderno') cuaOpen();
+}
+window.addEventListener('online', () => cuaPull());
+window.addEventListener('focus', () => cuaPull());
+
 // ===== DROPBOX: espejo y bandeja de entrada =====
 // La app escribe /agenda.json (copia de todo) en su carpeta de Dropbox (Apps/<nombre de la app>)
 // y aplica los cambios que lleguen como archivos .json en /inbox. La clave de la app la carga
@@ -1686,7 +1965,7 @@ const DBX = {
     keyLS: 'dbxAppKey', refreshLS: 'dbxRefresh', logLS: 'dbxLog',
     access: null, accessExp: 0, mirrorTimer: null, syncing: false,
     redirect: location.origin + location.pathname,
-    COLLS: ['tasks', 'notes', 'folders', 'habits', 'reflections']
+    COLLS: ['tasks', 'notes', 'folders', 'habits', 'reflections', 'cuaderno']
 };
 const dbxConnected = () => !!localStorage.getItem(DBX.refreshLS);
 function dbxLabel() {
